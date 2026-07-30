@@ -38,7 +38,7 @@ Be honest, not promotional: the codebase can deliver technical SEO + structured 
 
 ## Build phase order (spec §14)
 
-1. Foundation — Laravel setup, migrations, auth, base layout, security config
+1. **Foundation — done.** Laravel 11 scaffold, MySQL/Redis wired, full schema migrated, Breeze (customer auth) + spatie/laravel-permission (admin/manager/staff roles) installed, role-gated `/admin` route group, storefront (`x-storefront-layout`) and admin (`x-admin-layout`) base layouts, `SecurityHeaders` middleware (CSP/HSTS/etc.), HTTPS forced in production.
 2. Catalog — categories/brands/products CRUD, storefront pages, search, chemical/lab fields, SEO structure
 3. Cart & Checkout — cart, guest checkout, shipping calc, restricted-item gate, order creation
 4. Payments — driver abstraction, one aggregator + COD, webhook verification, compliance queue
@@ -48,4 +48,10 @@ Be honest, not promotional: the codebase can deliver technical SEO + structured 
 
 ## Commands
 
-Standard Laravel/Artisan/Composer/npm commands apply once the project is scaffolded (`php artisan serve`, `php artisan migrate`, `php artisan test`, `npm run dev`/`build`). This section will be updated once any project-specific scripts exist.
+- `php artisan serve` — local dev server
+- `php artisan migrate` / `migrate:fresh --seed` — run migrations / rebuild + seed roles + admin user
+- `php artisan test` — PHPUnit (Breeze auth/profile tests included; add feature tests per phase)
+- `npm run dev` / `npm run build` — Vite asset dev/build
+- DB: MySQL database `mtces`, app user `mtces_app` (not root) — credentials in local `.env` only
+- Roles: `admin`, `manager`, `staff` (spatie/laravel-permission); gate routes with `role:admin|manager|staff` middleware, not ad hoc checks
+- Seeded local admin: `admin@marshaltrading.test` (see `DatabaseSeeder`) — password set via `UserFactory` default (`password`), for local dev only

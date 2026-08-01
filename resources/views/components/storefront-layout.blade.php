@@ -7,13 +7,17 @@
     <title>{{ $title ?? config('app.name') }}</title>
     <meta name="description" content="{{ $metaDescription ?? "Marshal Trading Corporation — scientific laboratory equipment and chemicals supplier in Lahore, Pakistan, serving institutional and trade customers for over 40 years." }}">
     <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="antialiased bg-white text-gray-900">
     <header class="border-b border-gray-200">
         <nav class="mx-auto max-w-7xl px-4 py-4 flex items-center justify-between" aria-label="Main navigation">
-            <a href="{{ route('home') }}" class="text-lg font-semibold">{{ config('app.name') }}</a>
+            <a href="{{ route('home') }}" class="flex items-center gap-2 text-lg font-semibold text-gray-900">
+                <x-mtc-icon class="h-9 w-auto text-gray-900" />
+                <span>{{ config('app.name') }}</span>
+            </a>
             <div class="flex items-center gap-6 text-sm">
                 <a href="{{ route('home') }}">Home</a>
                 @auth

@@ -6,13 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} &middot; {{ config('app.name') }} Admin</title>
     <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="antialiased bg-gray-100 text-gray-900">
     <div class="min-h-screen flex">
         <aside class="w-56 bg-gray-900 text-gray-100 flex-shrink-0">
-            <div class="px-4 py-4 font-semibold border-b border-gray-700">{{ config('app.name') }}</div>
+            <div class="px-4 py-4 flex items-center gap-2 font-semibold border-b border-gray-700">
+                <x-mtc-icon class="h-7 w-auto text-white" />
+                <span>{{ config('app.name') }}</span>
+            </div>
             <nav class="p-4 space-y-2 text-sm" aria-label="Admin navigation">
                 <a href="{{ route('admin.dashboard') }}" class="block hover:text-white">Dashboard</a>
             </nav>

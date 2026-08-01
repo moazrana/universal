@@ -20,5 +20,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@marshaltrading.test',
         ]);
         $admin->assignRole('admin');
+
+        $this->call(CatalogSeeder::class);
     }
 }

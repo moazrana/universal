@@ -39,7 +39,7 @@ Be honest, not promotional: the codebase can deliver technical SEO + structured 
 ## Build phase order (spec §14)
 
 1. **Foundation — done.** Laravel 11 scaffold, MySQL/Redis wired, full schema migrated, Breeze (customer auth) + spatie/laravel-permission (admin/manager/staff roles) installed, role-gated `/admin` route group, storefront (`x-storefront-layout`) and admin (`x-admin-layout`) base layouts, `SecurityHeaders` middleware (CSP/HSTS/etc.), HTTPS forced in production.
-2. Catalog — categories/brands/products CRUD, storefront pages, search, chemical/lab fields, SEO structure
+2. **Catalog — done.** Category/Brand/Product/ProductImage models + admin CRUD (chemical/lab fields, MSDS upload, required image alt text, spec key/value editor). Storefront: home, `/shop` + `/category/{slug}` (server-side filters/sort/pagination), `/product/{slug}`, `/search` (FULLTEXT + SKU/CAS fallback, noindex). SEO baked in: BreadcrumbList + Product/Offer JSON-LD, sitewide LocalBusiness/WebSite JSON-LD, per-page canonical/meta, `robots.txt` updated. Seeded with a realistic 10-product catalog.
 3. Cart & Checkout — cart, guest checkout, shipping calc, restricted-item gate, order creation
 4. Payments — driver abstraction, one aggregator + COD, webhook verification, compliance queue
 5. SEO/GEO + Performance — sitemap, structured data, llms.txt, caching, CDN, Lighthouse pass
@@ -49,9 +49,12 @@ Be honest, not promotional: the codebase can deliver technical SEO + structured 
 ## Commands
 
 - `php artisan serve` — local dev server
-- `php artisan migrate` / `migrate:fresh --seed` — run migrations / rebuild + seed roles + admin user
-- `php artisan test` — PHPUnit (Breeze auth/profile tests included; add feature tests per phase)
-- `npm run dev` / `npm run build` — Vite asset dev/build
+- `php artisan migrate` / `migrate:fresh --seed` — run migrations / rebuild + seed roles + admin user + catalog
+- `php artisan test` — PHPUnit. **Tests run against the separate `mtces_test` MySQL database** (see phpunit.xml) — do not repoint `DB_DATABASE`/comment that out, `RefreshDatabase` will wipe whatever database it points at (this already happened once to the dev `mtces` db before the isolation was added)
+- `./vendor/bin/pint` — code style, run before committing
+- `npm run dev` / `npm run build` — Vite asset dev/build. **Rebuild (`npm run build`) after adding new Tailwind classes to any Blade file** — Tailwind's JIT purges unused classes at build time, so classes added after the last build silently render unstyled
 - DB: MySQL database `mtces`, app user `mtces_app` (not root) — credentials in local `.env` only
-- Roles: `admin`, `manager`, `staff` (spatie/laravel-permission); gate routes with `role:admin|manager|staff` middleware, not ad hoc checks
-- Seeded local admin: `admin@marshaltrading.test` (see `DatabaseSeeder`) — password set via `UserFactory` default (`password`), for local dev only
+- Roles: `admin`, `manager`, `staff` (spatie/laravel-permission); gate routes with `role:admin|manager|staff` middleware, and controller actions with Policies (`$this->authorize(...)`), not ad hoc checks
+- Seeded local admin: `admin@marshaltrading.test` / `password` (see `DatabaseSeeder`) — local dev only
+- Product/Category/Brand slugs auto-generate from name if left blank (model `booted()` hooks) — don't duplicate that logic in controllers
+- Placeholder footer/JSON-LD contact details (`+924200000000`, `info@marshaltrading.test`) are fake — swap for real NAP before this matters for local SEO

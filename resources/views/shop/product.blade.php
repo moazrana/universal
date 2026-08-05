@@ -82,19 +82,25 @@
                         @endif
                         @if ($product->is_restricted)
                             <p class="pt-2 text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1">
-                                Restricted item — purchase requires an institutional end-use declaration and is subject to compliance review.
+                                Restricted item.
                             </p>
                         @endif
                     </div>
                 @endif
 
-                <div class="mt-6 flex items-center gap-3">
+                <form method="POST" action="{{ route('cart.items.store') }}" class="mt-6 flex items-center gap-3">
+                    @csrf
+                    <input type="hidden" name="product_id" value="{{ $product->id }}">
                     <label for="quantity" class="sr-only">Quantity</label>
-                    <input type="number" id="quantity" min="1" value="1" class="w-20 border-gray-300 rounded shadow-sm">
-                    <button type="button" disabled title="Online checkout is launching soon" class="bg-gray-300 text-gray-600 text-sm px-4 py-2 rounded cursor-not-allowed">Add to cart</button>
+                    <input type="number" name="quantity" id="quantity" min="1" max="999" value="1" class="w-20 border-gray-300 rounded shadow-sm">
+                    @if ($product->stock_status === 'in_stock')
+                        <button type="submit" class="bg-gray-900 text-white text-sm px-4 py-2 rounded">Add to cart</button>
+                    @else
+                        <button type="button" disabled title="Currently unavailable" class="bg-gray-300 text-gray-600 text-sm px-4 py-2 rounded cursor-not-allowed">Add to cart</button>
+                    @endif
                     <a href="mailto:info@marshaltrading.test?subject={{ urlencode('Quote request: '.$product->name.' ('.$product->sku.')') }}"
                         class="text-sm text-blue-600 hover:underline">Request a quote</a>
-                </div>
+                </form>
 
                 <div class="mt-6 text-sm text-gray-500 space-y-1">
                     <p>Genuine products &middot; MSDS provided on request &middot; Nationwide delivery across Pakistan</p>

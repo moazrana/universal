@@ -27,6 +27,7 @@
             </form>
             <div class="flex items-center gap-6 text-sm">
                 <a href="{{ route('shop') }}">Shop</a>
+                <a href="{{ route('cart.index') }}">Cart @if ($cartItemCount > 0)<span class="text-gray-500">({{ $cartItemCount }})</span>@endif</a>
                 @auth
                     <a href="{{ route('dashboard') }}">My Account</a>
                 @else

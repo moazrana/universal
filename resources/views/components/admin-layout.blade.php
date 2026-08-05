@@ -22,6 +22,7 @@
                 <a href="{{ route('admin.categories.index') }}" class="block hover:text-white">Categories</a>
                 <a href="{{ route('admin.brands.index') }}" class="block hover:text-white">Brands</a>
                 <a href="{{ route('admin.products.index') }}" class="block hover:text-white">Products</a>
+                <a href="{{ route('admin.orders.index') }}" class="block hover:text-white">Orders</a>
             </nav>
         </aside>
         <div class="flex-1">

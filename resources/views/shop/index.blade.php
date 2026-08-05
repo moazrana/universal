@@ -41,7 +41,7 @@
         @endif
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <form method="GET" class="md:col-span-1 space-y-6 text-sm">
+            <form method="GET" id="filter-form" class="md:col-span-1 space-y-6 text-sm">
                 <div>
                     <h2 class="font-semibold mb-2">Price (PKR)</h2>
                     <div class="flex items-center gap-2">
@@ -99,6 +99,25 @@
                 <input type="hidden" name="sort" value="{{ request('sort') }}">
                 <button type="submit" class="bg-gray-900 text-white px-4 py-2 rounded text-sm">Apply filters</button>
             </form>
+
+            <script>
+                (function () {
+                    const form = document.getElementById('filter-form');
+                    if (!form) return;
+
+                    form.querySelectorAll('input[type="checkbox"], select').forEach((el) => {
+                        el.addEventListener('change', () => form.requestSubmit());
+                    });
+
+                    let debounceTimer;
+                    form.querySelectorAll('input[type="number"]').forEach((el) => {
+                        el.addEventListener('input', () => {
+                            clearTimeout(debounceTimer);
+                            debounceTimer = setTimeout(() => form.requestSubmit(), 600);
+                        });
+                    });
+                })();
+            </script>
 
             <div class="md:col-span-3">
                 <div class="flex items-center justify-between mb-4">

@@ -111,7 +111,7 @@
             <div class="rounded-2xl bg-brand-50 ring-1 ring-brand-100 p-6">
                 <p class="font-semibold text-ink-900">Need a quote for a bulk or institutional order?</p>
                 <p class="mt-2 text-sm text-ink-600">Our team can put together pricing for large or recurring lab orders.</p>
-                <a href="mailto:info@marshaltrading.test?subject=Bulk%20order%20quote" class="mt-4 inline-flex btn-primary btn-sm">Email us</a>
+                <a href="mailto:muaazmehmood@gmail.com?subject=Bulk%20order%20quote" class="mt-4 inline-flex btn-primary btn-sm">Email us</a>
             </div>
         </div>
     </div>

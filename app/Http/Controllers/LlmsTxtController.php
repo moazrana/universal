@@ -32,7 +32,7 @@ class LlmsTxtController extends Controller
             '## Facts',
             '- Founded: 1986',
             '- Location: Lahore, Pakistan',
-            '- Contact: info@marshaltrading.test, +92 42 3743 4321 (landline), WhatsApp +92 331 4815098',
+            '- Contact: muaazmehmood@gmail.com, +92 42 3743 4321 (landline), WhatsApp +92 331 4815098',
             '- Customers: individual researchers and students, plus universities, hospitals, research institutes, and industrial/QC labs (B2B and B2C, guest checkout available)',
             '- Delivery: nationwide across Pakistan',
             '- Payment methods: Cash on Delivery; online payment (cards, JazzCash, EasyPaisa) where enabled',

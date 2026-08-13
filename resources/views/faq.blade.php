@@ -45,7 +45,7 @@
 
         <div class="mt-10 card p-5 flex flex-wrap items-center justify-between gap-3">
             <p class="text-sm text-ink-600">Can't find what you're looking for?</p>
-            <a href="mailto:info@marshaltrading.test" class="btn-secondary btn-sm">Email us</a>
+            <a href="mailto:muaazmehmood@gmail.com" class="btn-secondary btn-sm">Email us</a>
         </div>
     </div>
 

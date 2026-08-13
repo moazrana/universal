@@ -116,7 +116,7 @@
                     @else
                         <button type="button" disabled title="Currently unavailable" class="btn-primary opacity-50 cursor-not-allowed">Add to cart</button>
                     @endif
-                    <a href="mailto:info@marshaltrading.test?subject={{ urlencode('Quote request: '.$product->name.' ('.$product->sku.')') }}"
+                    <a href="mailto:muaazmehmood@gmail.com?subject={{ urlencode('Quote request: '.$product->name.' ('.$product->sku.')') }}"
                         class="text-sm font-semibold link-brand">Request a quote</a>
                 </form>
 

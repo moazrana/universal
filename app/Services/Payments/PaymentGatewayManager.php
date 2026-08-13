@@ -8,7 +8,7 @@ class PaymentGatewayManager
     {
         return match ($name) {
             'cod' => new CashOnDeliveryGateway,
-            'safepay' => new SafepayGateway(config('payments.safepay')),
+            'safepay' => new SafepayGateway(PaymentSettings::safepayConfig()),
             default => throw new \InvalidArgumentException("Unknown payment gateway [{$name}]."),
         };
     }

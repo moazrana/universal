@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\PaymentSettingsController as AdminPaymentSettingsController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductImageController as AdminProductImageController;
 use App\Http\Controllers\CartController;
@@ -67,6 +68,14 @@ Route::middleware(['auth', 'verified', 'role:admin|manager|staff'])
         Route::get('orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
         Route::patch('orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
         Route::get('orders/{order}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
+
+        // Payment gateway keys are more sensitive than day-to-day catalog/order
+        // work, so this is admin-only even though the rest of /admin allows
+        // manager|staff.
+        Route::middleware('role:admin')->prefix('settings')->name('settings.')->group(function () {
+            Route::get('payments', [AdminPaymentSettingsController::class, 'edit'])->name('payments.edit');
+            Route::patch('payments', [AdminPaymentSettingsController::class, 'update'])->name('payments.update');
+        });
     });
 
 require __DIR__.'/auth.php';

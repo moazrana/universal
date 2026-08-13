@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\Payments\PaymentSettings;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -41,7 +42,7 @@ class CheckoutRequest extends FormRequest
     {
         return array_filter([
             'cod',
-            config('payments.safepay.enabled') ? 'safepay' : null,
+            PaymentSettings::safepayEnabled() ? 'safepay' : null,
         ]);
     }
 }

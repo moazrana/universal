@@ -91,7 +91,7 @@
                             <input type="radio" name="payment_method" value="cod" checked>
                             Cash on Delivery
                         </label>
-                        @if (config('payments.safepay.enabled'))
+                        @if (\App\Services\Payments\PaymentSettings::safepayEnabled())
                             <label class="flex items-center gap-2 text-sm">
                                 <input type="radio" name="payment_method" value="safepay">
                                 Card / JazzCash / EasyPaisa (via Safepay)

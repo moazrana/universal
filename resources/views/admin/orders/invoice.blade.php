@@ -7,9 +7,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-white text-gray-900 p-10 max-w-2xl mx-auto text-sm">
-    <div class="flex justify-between items-start mb-8">
+    <div class="flex justify-between items-start mb-8 pb-6 border-b-2 border-gray-900">
         <div class="flex items-center gap-2">
-            <x-mtc-icon class="h-10 w-auto" />
+            <x-mtc-icon class="h-10 w-auto text-brand-700" />
             <div>
                 <p class="font-semibold">{{ config('app.name') }}</p>
                 <p class="text-gray-500">Lahore, Pakistan</p>
@@ -79,7 +79,7 @@
     <p class="text-gray-500">Payment method: {{ strtoupper($order->payment_method ?? '—') }} &middot; {{ str_replace('_', ' ', $order->payment_status) }}</p>
 
     <div class="mt-10 print:hidden">
-        <button onclick="window.print()" class="bg-gray-900 text-white text-sm px-4 py-2 rounded">Print</button>
+        <button onclick="window.print()" class="btn-primary btn-sm">Print</button>
     </div>
 </body>
 </html>

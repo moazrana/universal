@@ -8,6 +8,7 @@ use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class ShopController extends Controller
 {
@@ -31,14 +32,26 @@ class ShopController extends Controller
 
     private function render(Request $request, Builder $query, ?Category $category): View
     {
-        $scopeIds = (clone $query)->pluck('id');
+        // Facets are computed from the pre-filter category scope, so they're
+        // identical for every filter/sort/page combination a visitor picks —
+        // cache them per category instead of recomputing on every request.
+        $facets = Cache::tags(['products'])->remember(
+            'shop.facets.'.($category?->id ?? 'all'),
+            3600,
+            function () use ($query) {
+                $scopeIds = (clone $query)->pluck('id');
 
-        $brands = Brand::whereHas('products', fn (Builder $q) => $q->whereIn('id', $scopeIds))
-            ->orderBy('name')
-            ->get();
+                return [
+                    'brands' => Brand::whereHas('products', fn (Builder $q) => $q->whereIn('id', $scopeIds))
+                        ->orderBy('name')
+                        ->get(),
+                    'purityGrades' => Product::whereIn('id', $scopeIds)->whereNotNull('purity_grade')->distinct()->pluck('purity_grade')->sort()->values(),
+                    'hazardClasses' => Product::whereIn('id', $scopeIds)->whereNotNull('hazard_class')->distinct()->pluck('hazard_class')->sort()->values(),
+                ];
+            }
+        );
 
-        $purityGrades = Product::whereIn('id', $scopeIds)->whereNotNull('purity_grade')->distinct()->pluck('purity_grade')->sort()->values();
-        $hazardClasses = Product::whereIn('id', $scopeIds)->whereNotNull('hazard_class')->distinct()->pluck('hazard_class')->sort()->values();
+        ['brands' => $brands, 'purityGrades' => $purityGrades, 'hazardClasses' => $hazardClasses] = $facets;
 
         if ($request->filled('brand')) {
             $query->whereIn('brand_id', (array) $request->input('brand'));
@@ -75,6 +88,14 @@ class ShopController extends Controller
 
         $categories = Category::whereNull('parent_id')->where('is_active', true)->orderBy('sort_order')->get();
 
+        // Filter/sort query strings don't change canonical intent, only page
+        // number does — canonicalizing to the clean listing avoids Google
+        // indexing every price/brand/sort permutation as separate content.
+        $canonical = $category ? route('category.show', $category) : route('shop');
+        if ($products->currentPage() > 1) {
+            $canonical .= '?page='.$products->currentPage();
+        }
+
         return view('shop.index', [
             'products' => $products,
             'category' => $category,
@@ -83,6 +104,7 @@ class ShopController extends Controller
             'purityGrades' => $purityGrades,
             'hazardClasses' => $hazardClasses,
             'breadcrumbs' => $this->breadcrumbs($category),
+            'canonical' => $canonical,
         ]);
     }
 

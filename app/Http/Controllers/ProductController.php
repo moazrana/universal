@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
@@ -17,12 +18,16 @@ class ProductController extends Controller
         $product->load(['images', 'category', 'brand']);
         $product->incrementQuietly('views_count');
 
-        $related = Product::active()
-            ->where('category_id', $product->category_id)
-            ->where('id', '!=', $product->id)
-            ->with('primaryImage')
-            ->limit(4)
-            ->get();
+        $related = Cache::tags(['products'])->remember(
+            "product.{$product->id}.related",
+            3600,
+            fn () => Product::active()
+                ->where('category_id', $product->category_id)
+                ->where('id', '!=', $product->id)
+                ->with('primaryImage')
+                ->limit(4)
+                ->get()
+        );
 
         $breadcrumbs = $this->breadcrumbs($product);
 

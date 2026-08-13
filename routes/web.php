@@ -7,23 +7,48 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PaymentSettingsController as AdminPaymentSettingsController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductImageController as AdminProductImageController;
+use App\Http\Controllers\Admin\RedirectController as AdminRedirectController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\FaqController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Webhooks\SafepayWebhookController;
+use App\Models\Redirect;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+// Implicit route-model-binding failures (old/removed slugs) match the route
+// pattern but not a model, so they never reach Route::fallback — check the
+// redirects table here instead of letting them 404 outright (spec §9.1:
+// "never 404 a product; redirect to category or replacement").
+$redirectOrMissing = function (Request $request) {
+    if ($redirect = Redirect::target($request->path())) {
+        return redirect($redirect->to_path, $redirect->status_code);
+    }
+
+    abort(404);
+};
+
 Route::get('/shop', [ShopController::class, 'index'])->name('shop');
-Route::get('/category/{category:slug}', [ShopController::class, 'category'])->name('category.show');
-Route::get('/product/{product:slug}', [ProductController::class, 'show'])->name('product.show');
-Route::get('/product/{product:slug}/msds', [ProductController::class, 'msds'])->name('product.msds');
+Route::get('/category/{category:slug}', [ShopController::class, 'category'])->name('category.show')->missing($redirectOrMissing);
+Route::get('/product/{product:slug}', [ProductController::class, 'show'])->name('product.show')->missing($redirectOrMissing);
+Route::get('/product/{product:slug}/msds', [ProductController::class, 'msds'])->name('product.msds')->missing($redirectOrMissing);
 Route::get('/search', [SearchController::class, 'index'])->name('search');
+Route::get('/faq', [FaqController::class, 'index'])->name('faq');
+Route::get('/llms.txt', [LlmsTxtController::class, 'index'])->name('llms-txt');
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.index');
+Route::get('/sitemap-products.xml', [SitemapController::class, 'products'])->name('sitemap.products');
+Route::get('/sitemap-categories.xml', [SitemapController::class, 'categories'])->name('sitemap.categories');
+Route::get('/sitemap-pages.xml', [SitemapController::class, 'pages'])->name('sitemap.pages');
 
 Route::prefix('cart')->name('cart.')->group(function () {
     Route::get('/', [CartController::class, 'index'])->name('index');
@@ -42,7 +67,11 @@ Route::prefix('checkout')->name('checkout.')->group(function () {
 
 Route::post('webhooks/safepay', [SafepayWebhookController::class, 'handle'])->name('webhooks.safepay');
 
-Route::get('/dashboard', function () {
+Route::get('/dashboard', function (Request $request) {
+    if ($request->user()->hasAnyRole(['admin', 'manager', 'staff'])) {
+        return redirect()->route('admin.dashboard');
+    }
+
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -69,6 +98,10 @@ Route::middleware(['auth', 'verified', 'role:admin|manager|staff'])
         Route::patch('orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
         Route::get('orders/{order}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
 
+        Route::get('redirects', [AdminRedirectController::class, 'index'])->name('redirects.index');
+        Route::post('redirects', [AdminRedirectController::class, 'store'])->name('redirects.store');
+        Route::delete('redirects/{redirect}', [AdminRedirectController::class, 'destroy'])->name('redirects.destroy');
+
         // Payment gateway keys are more sensitive than day-to-day catalog/order
         // work, so this is admin-only even though the rest of /admin allows
         // manager|staff.
@@ -79,3 +112,16 @@ Route::middleware(['auth', 'verified', 'role:admin|manager|staff'])
     });
 
 require __DIR__.'/auth.php';
+
+// Last resort: no route matched. Check the admin-managed redirects table
+// (spec §9.1 — "never 404 a product; redirect to category or replacement")
+// before falling through to the custom 404 page.
+Route::fallback(function (Request $request) {
+    $redirect = Redirect::target($request->path());
+
+    if ($redirect) {
+        return redirect($redirect->to_path, $redirect->status_code);
+    }
+
+    abort(404);
+});

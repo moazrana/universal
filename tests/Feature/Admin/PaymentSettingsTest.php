@@ -25,7 +25,7 @@ class PaymentSettingsTest extends TestCase
 
     public function test_guest_cannot_access_payment_settings(): void
     {
-        $this->get(route('admin.settings.payments.edit'))->assertRedirect('/login');
+        $this->get(route('admin.settings.payments.edit'))->assertRedirect('/root');
     }
 
     public function test_manager_is_forbidden_from_payment_settings(): void

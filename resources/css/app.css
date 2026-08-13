@@ -1,3 +1,98 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-feature-settings: 'ss01' 1;
+    }
+
+    ::selection {
+        background-color: theme('colors.brand.200');
+        color: theme('colors.brand.900');
+    }
+}
+
+@layer components {
+    /* Buttons */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .btn-primary {
+        @apply btn bg-brand-600 text-white shadow-warm hover:bg-brand-700 focus-visible:ring-brand-500;
+    }
+    .btn-secondary {
+        @apply btn bg-white text-ink-800 ring-1 ring-inset ring-ink-200 hover:bg-ink-50 focus-visible:ring-brand-500;
+    }
+    .btn-outline-invert {
+        @apply btn bg-transparent text-white ring-1 ring-inset ring-white/40 hover:bg-white/10 focus-visible:ring-white;
+    }
+    .btn-sm {
+        @apply px-4 py-1.5 text-xs;
+    }
+
+    /* Form fields */
+    .field-label {
+        @apply block text-sm font-medium text-ink-800 mb-1;
+    }
+    .field-input {
+        @apply w-full rounded-lg border-ink-200 bg-white text-ink-900 shadow-sm placeholder:text-ink-400 focus:border-brand-500 focus:ring-brand-500 sm:text-sm;
+    }
+    .field-hint {
+        @apply text-xs text-ink-500;
+    }
+
+    /* Cards & surfaces */
+    .card {
+        @apply rounded-2xl bg-white ring-1 ring-ink-100 shadow-warm;
+    }
+
+    /* Badges */
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+    }
+    .badge-brand { @apply badge bg-brand-50 text-brand-700; }
+    .badge-sage { @apply badge bg-sage-50 text-sage-700; }
+    .badge-amber { @apply badge bg-amber-50 text-amber-800; }
+    .badge-neutral { @apply badge bg-ink-100 text-ink-600; }
+
+    /* Links */
+    .link-brand {
+        @apply text-brand-700 hover:text-brand-800 underline decoration-brand-300 decoration-2 underline-offset-2 hover:decoration-brand-500;
+    }
+
+    .section-eyebrow {
+        @apply text-xs font-semibold uppercase tracking-wider text-brand-600;
+    }
+
+    /* Admin */
+    .table-wrap {
+        @apply card overflow-hidden overflow-x-auto;
+    }
+    .th-admin {
+        @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-500 bg-ink-50;
+    }
+    .td-admin {
+        @apply px-4 py-3 text-sm text-ink-700 align-middle;
+    }
+    .checkbox-input {
+        @apply rounded border-ink-300 text-brand-600 focus:ring-brand-500;
+    }
+    .icon-btn {
+        @apply inline-flex items-center justify-center h-8 w-8 rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-700 transition-colors;
+    }
+    .icon-btn-danger {
+        @apply icon-btn hover:bg-red-50 hover:text-red-600;
+    }
+    .form-section-heading {
+        @apply text-xs font-semibold uppercase tracking-wide text-ink-500 mb-4 pb-2 border-b border-ink-100;
+    }
+}

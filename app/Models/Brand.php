@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Brand extends Model
@@ -25,6 +26,9 @@ class Brand extends Model
                 $brand->slug = $brand->uniqueSlug($brand->name);
             }
         });
+
+        static::saved(fn () => Cache::tags(['products'])->flush());
+        static::deleted(fn () => Cache::tags(['products'])->flush());
     }
 
     protected function uniqueSlug(string $name): string

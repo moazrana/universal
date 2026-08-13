@@ -74,7 +74,7 @@ class CatalogTest extends TestCase
 
     public function test_guest_cannot_access_admin_catalog(): void
     {
-        $this->get('/admin/products')->assertRedirect('/login');
+        $this->get('/admin/products')->assertRedirect('/root');
     }
 
     public function test_customer_without_role_is_forbidden_from_admin_catalog(): void

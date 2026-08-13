@@ -17,10 +17,14 @@ Route::middleware('guest')->group(function () {
 
     Route::post('register', [RegisteredUserController::class, 'store']);
 
-    Route::get('login', [AuthenticatedSessionController::class, 'create'])
+    // Intentionally not linked from anywhere in the UI — the admin/staff login
+    // page is reached only by typing /root directly. The route is still named
+    // 'login' (unchanged) because Laravel's default guest-redirect middleware
+    // looks up a route named 'login', not a URI literally at /login.
+    Route::get('root', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 
-    Route::post('login', [AuthenticatedSessionController::class, 'store']);
+    Route::post('root', [AuthenticatedSessionController::class, 'store']);
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');

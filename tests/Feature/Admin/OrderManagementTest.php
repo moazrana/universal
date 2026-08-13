@@ -62,8 +62,8 @@ class OrderManagementTest extends TestCase
     {
         $order = $this->makeOrder();
 
-        $this->get('/admin/orders')->assertRedirect('/login');
-        $this->get(route('admin.orders.show', $order))->assertRedirect('/login');
+        $this->get('/admin/orders')->assertRedirect('/root');
+        $this->get(route('admin.orders.show', $order))->assertRedirect('/root');
     }
 
     public function test_customer_without_role_is_forbidden_from_admin_orders(): void

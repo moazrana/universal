@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Product extends Model
@@ -71,6 +72,9 @@ class Product extends Model
                 $product->slug = $product->uniqueSlug($product->name);
             }
         });
+
+        static::saved(fn () => Cache::tags(['products'])->flush());
+        static::deleted(fn () => Cache::tags(['products'])->flush());
     }
 
     protected function uniqueSlug(string $name): string

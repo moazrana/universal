@@ -1,5 +1,8 @@
 User-agent: *
 Disallow: /admin
+Disallow: /root
 Disallow: /search
 Disallow: /cart
 Disallow: /checkout
+
+Sitemap: https://marshaltrading.test/sitemap.xml

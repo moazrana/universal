@@ -33,107 +33,128 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
             <div>
                 @if ($product->images->isNotEmpty())
-                    <img src="{{ asset('storage/'.$product->images->first()->path) }}" alt="{{ $product->images->first()->alt_text }}" class="w-full rounded border border-gray-200">
+                    <img src="{{ asset('storage/'.$product->images->first()->path) }}" alt="{{ $product->images->first()->alt_text }}"
+                        width="800" height="600" fetchpriority="high" decoding="async"
+                        class="w-full aspect-[4/3] object-cover rounded-2xl ring-1 ring-ink-100 bg-ink-50">
                     @if ($product->images->count() > 1)
                         <div class="grid grid-cols-4 gap-2 mt-2">
                             @foreach ($product->images->skip(1) as $image)
-                                <img src="{{ asset('storage/'.$image->path) }}" alt="{{ $image->alt_text }}" class="w-full h-20 object-cover rounded border border-gray-200">
+                                <img src="{{ asset('storage/'.$image->path) }}" alt="{{ $image->alt_text }}"
+                                    width="150" height="80" loading="lazy" decoding="async"
+                                    class="w-full h-20 object-cover rounded-lg ring-1 ring-ink-100 bg-ink-50">
                             @endforeach
                         </div>
                     @endif
                 @else
-                    <div class="w-full aspect-[4/3] bg-gray-100 rounded"></div>
+                    <div class="w-full aspect-[4/3] bg-ink-100 rounded-2xl flex items-center justify-center">
+                        <svg class="h-12 w-12 text-ink-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3 15.75A2.25 2.25 0 0 0 5.25 18h13.5A2.25 2.25 0 0 0 21 15.75V6.75A2.25 2.25 0 0 0 18.75 4.5H5.25A2.25 2.25 0 0 0 3 6.75v9Z" /></svg>
+                    </div>
                 @endif
             </div>
 
             <div>
-                <h1 class="text-2xl font-bold">{{ $product->name }}</h1>
+                @if ($product->brand)
+                    <p class="text-xs font-semibold uppercase tracking-wide text-brand-600">{{ $product->brand->name }}</p>
+                @endif
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink-900 mt-1">{{ $product->name }}</h1>
 
-                <p class="text-sm text-gray-500 mt-1">
+                <p class="text-sm text-ink-500 mt-2">
                     SKU: {{ $product->sku }}
-                    @if ($product->brand) &middot; Brand: {{ $product->brand->name }} @endif
                     @if ($product->unit) &middot; {{ $product->unit }} @endif
                 </p>
 
-                <div class="mt-4 flex items-center gap-3">
+                <div class="mt-5 flex items-center gap-3">
                     @if ($product->isOnSale())
-                        <span class="text-gray-400 line-through">{{ $product->currency }} {{ number_format((float) $product->price, 2) }}</span>
-                        <span class="text-2xl font-bold">{{ $product->currency }} {{ number_format((float) $product->sale_price, 2) }}</span>
+                        <span class="text-ink-400 line-through">{{ $product->currency }} {{ number_format((float) $product->price, 2) }}</span>
+                        <span class="text-3xl font-extrabold text-ink-900">{{ $product->currency }} {{ number_format((float) $product->sale_price, 2) }}</span>
+                        <span class="badge-brand">On sale</span>
                     @else
-                        <span class="text-2xl font-bold">{{ $product->currency }} {{ number_format((float) $product->price, 2) }}</span>
+                        <span class="text-3xl font-extrabold text-ink-900">{{ $product->currency }} {{ number_format((float) $product->price, 2) }}</span>
                     @endif
                 </div>
 
-                <p class="text-sm mt-1 {{ $product->stock_status === 'in_stock' ? 'text-green-700' : 'text-gray-500' }}">
-                    {{ str($product->stock_status)->replace('_', ' ')->ucfirst() }}
-                </p>
+                @if ($product->stock_status === 'in_stock')
+                    <span class="badge-sage mt-3 w-fit">In stock</span>
+                @else
+                    <span class="badge-neutral mt-3 w-fit">{{ str($product->stock_status)->replace('_', ' ')->ucfirst() }}</span>
+                @endif
 
                 @if ($product->cas_number || $product->chemical_formula || $product->purity_grade || $product->hazard_class || $product->is_restricted)
-                    <div class="mt-6 border border-gray-200 rounded p-4 text-sm space-y-1">
-                        <h2 class="font-semibold mb-2">Chemical information</h2>
-                        @if ($product->cas_number)<p><span class="text-gray-500">CAS number:</span> {{ $product->cas_number }}</p>@endif
-                        @if ($product->chemical_formula)<p><span class="text-gray-500">Formula:</span> {{ $product->chemical_formula }}</p>@endif
-                        @if ($product->purity_grade)<p><span class="text-gray-500">Purity / grade:</span> {{ $product->purity_grade }}</p>@endif
-                        @if ($product->hazard_class)<p><span class="text-gray-500">Hazard class:</span> {{ $product->hazard_class }}</p>@endif
+                    <div class="mt-6 rounded-2xl bg-ink-50 ring-1 ring-ink-100 p-4 text-sm space-y-1.5">
+                        <h2 class="font-semibold text-ink-900 mb-2 flex items-center gap-2">
+                            <svg class="h-4 w-4 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.696L5 14.5m14.8.8 1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0 1 12 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"/></svg>
+                            Chemical information
+                        </h2>
+                        @if ($product->cas_number)<p><span class="text-ink-500">CAS number:</span> {{ $product->cas_number }}</p>@endif
+                        @if ($product->chemical_formula)<p><span class="text-ink-500">Formula:</span> {{ $product->chemical_formula }}</p>@endif
+                        @if ($product->purity_grade)<p><span class="text-ink-500">Purity / grade:</span> {{ $product->purity_grade }}</p>@endif
+                        @if ($product->hazard_class)<p><span class="text-ink-500">Hazard class:</span> {{ $product->hazard_class }}</p>@endif
                         @if ($product->msds_file)
-                            <p class="pt-1"><a href="{{ route('product.msds', $product) }}" class="text-blue-600 hover:underline">Download MSDS / SDS</a></p>
+                            <p class="pt-1"><a href="{{ route('product.msds', $product) }}" class="link-brand font-medium">Download MSDS / SDS</a></p>
                         @else
-                            <p class="pt-1 text-gray-500">MSDS available on request.</p>
+                            <p class="pt-1 text-ink-500">MSDS available on request.</p>
                         @endif
                         @if ($product->is_restricted)
-                            <p class="pt-2 text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1">
+                            <p class="pt-2 !mt-3 text-amber-800 bg-amber-50 ring-1 ring-amber-200 rounded-lg px-3 py-2 flex items-center gap-2">
+                                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg>
                                 Restricted item.
                             </p>
                         @endif
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('cart.items.store') }}" class="mt-6 flex items-center gap-3">
+                <form method="POST" action="{{ route('cart.items.store') }}" class="mt-6 flex flex-wrap items-center gap-3">
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->id }}">
                     <label for="quantity" class="sr-only">Quantity</label>
-                    <input type="number" name="quantity" id="quantity" min="1" max="999" value="1" class="w-20 border-gray-300 rounded shadow-sm">
+                    <input type="number" name="quantity" id="quantity" min="1" max="999" value="1" class="field-input w-20 text-center">
                     @if ($product->stock_status === 'in_stock')
-                        <button type="submit" class="bg-gray-900 text-white text-sm px-4 py-2 rounded">Add to cart</button>
+                        <button type="submit" class="btn-primary">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a1.125 1.125 0 0 0-1.083-1.362H5.106M7.5 14.25 5.106 5.272M6 18.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"/></svg>
+                            Add to cart
+                        </button>
                     @else
-                        <button type="button" disabled title="Currently unavailable" class="bg-gray-300 text-gray-600 text-sm px-4 py-2 rounded cursor-not-allowed">Add to cart</button>
+                        <button type="button" disabled title="Currently unavailable" class="btn-primary opacity-50 cursor-not-allowed">Add to cart</button>
                     @endif
                     <a href="mailto:info@marshaltrading.test?subject={{ urlencode('Quote request: '.$product->name.' ('.$product->sku.')') }}"
-                        class="text-sm text-blue-600 hover:underline">Request a quote</a>
+                        class="text-sm font-semibold link-brand">Request a quote</a>
                 </form>
 
-                <div class="mt-6 text-sm text-gray-500 space-y-1">
-                    <p>Genuine products &middot; MSDS provided on request &middot; Nationwide delivery across Pakistan</p>
+                <div class="mt-6 text-sm text-ink-500 flex items-center gap-2">
+                    <svg class="h-4 w-4 text-sage-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                    Genuine products &middot; MSDS provided on request &middot; Nationwide delivery across Pakistan
                 </div>
             </div>
         </div>
 
         @if ($product->description)
-            <div class="prose max-w-3xl mt-12">
-                <h2 class="text-lg font-semibold mb-2">Description</h2>
-                <p class="whitespace-pre-line text-gray-700">{{ $product->description }}</p>
+            <div class="max-w-3xl mt-14">
+                <h2 class="text-lg font-bold text-ink-900 mb-3">Description</h2>
+                <p class="whitespace-pre-line text-ink-600 leading-relaxed">{{ $product->description }}</p>
             </div>
         @endif
 
         @if (! empty($product->specifications))
-            <div class="max-w-3xl mt-8">
-                <h2 class="text-lg font-semibold mb-2">Specifications</h2>
-                <table class="w-full text-sm border border-gray-200">
-                    <tbody class="divide-y divide-gray-100">
-                        @foreach ($product->specifications as $key => $value)
-                            <tr>
-                                <td class="px-3 py-2 bg-gray-50 font-medium w-1/3">{{ $key }}</td>
-                                <td class="px-3 py-2">{{ $value }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+            <div class="max-w-3xl mt-10">
+                <h2 class="text-lg font-bold text-ink-900 mb-3">Specifications</h2>
+                <div class="card overflow-hidden">
+                    <table class="w-full text-sm">
+                        <tbody class="divide-y divide-ink-100">
+                            @foreach ($product->specifications as $key => $value)
+                                <tr>
+                                    <td class="px-4 py-2.5 bg-ink-50 font-medium text-ink-700 w-1/3">{{ $key }}</td>
+                                    <td class="px-4 py-2.5 text-ink-700">{{ $value }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         @endif
 
         @if ($related->isNotEmpty())
             <div class="mt-16">
-                <h2 class="text-lg font-semibold mb-4">Related products</h2>
+                <h2 class="text-lg font-bold text-ink-900 mb-4">Related products</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     @foreach ($related as $item)
                         <x-product-card :product="$item" />

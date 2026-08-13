@@ -1,58 +1,55 @@
 <x-admin-layout title="Orders">
-    <form method="GET" action="{{ route('admin.orders.index') }}" class="flex flex-wrap items-end gap-3 mb-4">
+    <form method="GET" action="{{ route('admin.orders.index') }}" class="card p-4 flex flex-wrap items-end gap-3 mb-6">
         <div>
-            <label class="block text-xs text-gray-500 mb-1">Search</label>
-            <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Order # / email / phone"
-                   class="rounded border-gray-300 text-sm">
+            <label class="field-label" for="q">Search</label>
+            <input type="text" name="q" id="q" value="{{ $filters['q'] ?? '' }}" placeholder="Order # / email / phone" class="field-input text-sm">
         </div>
         <div>
-            <label class="block text-xs text-gray-500 mb-1">Status</label>
-            <select name="status" class="rounded border-gray-300 text-sm">
+            <label class="field-label" for="status">Status</label>
+            <select name="status" id="status" class="field-input text-sm">
                 <option value="">All</option>
                 @foreach ($statuses as $status)
                     <option value="{{ $status }}" @selected(($filters['status'] ?? '') === $status)>{{ ucfirst(str_replace('_', ' ', $status)) }}</option>
                 @endforeach
             </select>
         </div>
-        <button type="submit" class="bg-gray-900 text-white text-sm px-4 py-2 rounded">Filter</button>
+        <button type="submit" class="btn-primary btn-sm">Filter</button>
         @if (($filters['q'] ?? '') || ($filters['status'] ?? ''))
-            <a href="{{ route('admin.orders.index') }}" class="text-sm text-gray-500 hover:underline">Clear</a>
+            <a href="{{ route('admin.orders.index') }}" class="text-sm text-ink-500 hover:text-ink-700">Clear</a>
         @endif
     </form>
 
-    <div class="bg-white rounded border border-gray-200 overflow-hidden">
+    <div class="table-wrap">
         <table class="w-full text-sm text-left">
-            <thead class="bg-gray-50 text-gray-600">
+            <thead>
                 <tr>
-                    <th class="px-4 py-2">Order #</th>
-                    <th class="px-4 py-2">Placed</th>
-                    <th class="px-4 py-2">Customer</th>
-                    <th class="px-4 py-2">Total</th>
-                    <th class="px-4 py-2">Status</th>
-                    <th class="px-4 py-2">Payment</th>
-                    <th class="px-4 py-2"></th>
+                    <th class="th-admin">Order #</th>
+                    <th class="th-admin">Placed</th>
+                    <th class="th-admin">Customer</th>
+                    <th class="th-admin">Total</th>
+                    <th class="th-admin">Status</th>
+                    <th class="th-admin">Payment</th>
+                    <th class="th-admin"></th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100">
+            <tbody class="divide-y divide-ink-100">
                 @forelse ($orders as $order)
-                    <tr>
-                        <td class="px-4 py-2 font-medium">{{ $order->order_number }}</td>
-                        <td class="px-4 py-2 text-gray-500">{{ $order->placed_at?->format('d M Y, H:i') }}</td>
-                        <td class="px-4 py-2 text-gray-500">{{ $order->billing_address['email'] ?? '—' }}</td>
-                        <td class="px-4 py-2">{{ $order->currency }} {{ number_format((float) $order->total, 2) }}</td>
-                        <td class="px-4 py-2">
-                            <span class="inline-block px-2 py-0.5 rounded bg-gray-100 text-gray-700 text-xs">{{ ucfirst(str_replace('_', ' ', $order->status)) }}</span>
-                        </td>
-                        <td class="px-4 py-2 text-gray-500">
+                    <tr class="hover:bg-ink-50">
+                        <td class="td-admin font-semibold text-ink-900">{{ $order->order_number }}</td>
+                        <td class="td-admin text-ink-500">{{ $order->placed_at?->format('d M Y, H:i') }}</td>
+                        <td class="td-admin text-ink-500">{{ $order->billing_address['email'] ?? '—' }}</td>
+                        <td class="td-admin font-medium">{{ $order->currency }} {{ number_format((float) $order->total, 2) }}</td>
+                        <td class="td-admin"><x-status-badge :status="$order->status" /></td>
+                        <td class="td-admin text-ink-500">
                             {{ strtoupper($order->payment_method ?? '—') }} &middot; {{ str_replace('_', ' ', $order->payment_status) }}
                         </td>
-                        <td class="px-4 py-2 text-right">
-                            <a href="{{ route('admin.orders.show', $order) }}" class="text-blue-600 hover:underline">View</a>
+                        <td class="td-admin text-right">
+                            <a href="{{ route('admin.orders.show', $order) }}" class="text-sm font-semibold link-brand">View</a>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="px-4 py-6 text-center text-gray-500">No orders found.</td>
+                        <td colspan="7" class="px-4 py-8 text-center text-ink-500">No orders found.</td>
                     </tr>
                 @endforelse
             </tbody>

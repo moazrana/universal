@@ -7,7 +7,7 @@
         : "Browse Marshal Trading Corporation's full range of laboratory equipment and chemicals.";
 @endphp
 
-<x-storefront-layout :title="$pageTitle" :meta-description="$pageDescription">
+<x-storefront-layout :title="$pageTitle" :meta-description="$pageDescription" :canonical="$canonical">
     @push('head')
         @if ($products->previousPageUrl())
             <link rel="prev" href="{{ $products->previousPageUrl() }}">
@@ -17,47 +17,56 @@
         @endif
     @endpush
 
+    <div class="bg-white border-b border-ink-100">
+        <div class="mx-auto max-w-7xl px-4 pt-6 pb-8">
+            <x-breadcrumbs :trail="$breadcrumbs" />
+
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink-900">{{ $category->name ?? 'Shop All Products' }}</h1>
+
+            @if ($category?->description)
+                <p class="text-ink-600 max-w-3xl mt-2">{{ $category->description }}</p>
+            @endif
+
+            @if (! $category)
+                <div class="flex flex-wrap gap-2 mt-5">
+                    @foreach ($categories as $cat)
+                        <a href="{{ route('category.show', $cat) }}" class="text-sm font-medium border border-ink-200 bg-white rounded-full px-3.5 py-1.5 hover:border-brand-400 hover:text-brand-700 transition-colors">{{ $cat->name }}</a>
+                    @endforeach
+                </div>
+            @elseif ($category->children->isNotEmpty())
+                <div class="flex flex-wrap gap-2 mt-5">
+                    @foreach ($category->children as $child)
+                        <a href="{{ route('category.show', $child) }}" class="text-sm font-medium border border-ink-200 bg-white rounded-full px-3.5 py-1.5 hover:border-brand-400 hover:text-brand-700 transition-colors">{{ $child->name }}</a>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    </div>
+
     <div class="mx-auto max-w-7xl px-4 py-8">
-        <x-breadcrumbs :trail="$breadcrumbs" />
-
-        <h1 class="text-2xl font-bold mb-2">{{ $category->name ?? 'Shop All Products' }}</h1>
-
-        @if ($category?->description)
-            <p class="text-gray-600 max-w-3xl mb-6">{{ $category->description }}</p>
-        @endif
-
-        @if (! $category)
-            <div class="flex flex-wrap gap-2 mb-8">
-                @foreach ($categories as $cat)
-                    <a href="{{ route('category.show', $cat) }}" class="text-sm border border-gray-300 rounded-full px-3 py-1 hover:bg-gray-50">{{ $cat->name }}</a>
-                @endforeach
-            </div>
-        @elseif ($category->children->isNotEmpty())
-            <div class="flex flex-wrap gap-2 mb-8">
-                @foreach ($category->children as $child)
-                    <a href="{{ route('category.show', $child) }}" class="text-sm border border-gray-300 rounded-full px-3 py-1 hover:bg-gray-50">{{ $child->name }}</a>
-                @endforeach
-            </div>
-        @endif
-
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <form method="GET" id="filter-form" class="md:col-span-1 space-y-6 text-sm">
+            <form method="GET" id="filter-form" class="md:col-span-1 h-fit card p-5 space-y-6 text-sm">
+                <div class="flex items-center gap-2 text-ink-900 font-semibold">
+                    <svg class="h-4 w-4 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75"/></svg>
+                    Filters
+                </div>
+
                 <div>
-                    <h2 class="font-semibold mb-2">Price (PKR)</h2>
+                    <h2 class="field-label">Price (PKR)</h2>
                     <div class="flex items-center gap-2">
-                        <input type="number" name="price_min" value="{{ request('price_min') }}" placeholder="Min" class="w-full border-gray-300 rounded shadow-sm text-sm">
-                        <span>–</span>
-                        <input type="number" name="price_max" value="{{ request('price_max') }}" placeholder="Max" class="w-full border-gray-300 rounded shadow-sm text-sm">
+                        <input type="number" name="price_min" value="{{ request('price_min') }}" placeholder="Min" class="field-input">
+                        <span class="text-ink-400">&ndash;</span>
+                        <input type="number" name="price_max" value="{{ request('price_max') }}" placeholder="Max" class="field-input">
                     </div>
                 </div>
 
                 @if ($brands->isNotEmpty())
                     <div>
-                        <h2 class="font-semibold mb-2">Brand</h2>
-                        <div class="space-y-1">
+                        <h2 class="field-label">Brand</h2>
+                        <div class="space-y-1.5">
                             @foreach ($brands as $brand)
-                                <label class="flex items-center gap-2">
-                                    <input type="checkbox" name="brand[]" value="{{ $brand->id }}" @checked(in_array($brand->id, (array) request('brand', [])))>
+                                <label class="flex items-center gap-2 text-ink-700">
+                                    <input type="checkbox" name="brand[]" value="{{ $brand->id }}" @checked(in_array($brand->id, (array) request('brand', []))) class="rounded border-ink-300 text-brand-600 focus:ring-brand-500">
                                     {{ $brand->name }}
                                 </label>
                             @endforeach
@@ -65,17 +74,17 @@
                     </div>
                 @endif
 
-                <div>
-                    <label class="flex items-center gap-2">
-                        <input type="checkbox" name="in_stock" value="1" @checked(request()->boolean('in_stock'))>
+                <div class="pt-1 border-t border-ink-100">
+                    <label class="flex items-center gap-2 text-ink-700 pt-4">
+                        <input type="checkbox" name="in_stock" value="1" @checked(request()->boolean('in_stock')) class="rounded border-ink-300 text-brand-600 focus:ring-brand-500">
                         In stock only
                     </label>
                 </div>
 
                 @if ($purityGrades->isNotEmpty())
                     <div>
-                        <h2 class="font-semibold mb-2">Purity / grade</h2>
-                        <select name="purity_grade" class="w-full border-gray-300 rounded shadow-sm text-sm">
+                        <h2 class="field-label">Purity / grade</h2>
+                        <select name="purity_grade" class="field-input">
                             <option value="">Any</option>
                             @foreach ($purityGrades as $grade)
                                 <option value="{{ $grade }}" @selected(request('purity_grade') === $grade)>{{ $grade }}</option>
@@ -86,8 +95,8 @@
 
                 @if ($hazardClasses->isNotEmpty())
                     <div>
-                        <h2 class="font-semibold mb-2">Hazard class</h2>
-                        <select name="hazard_class" class="w-full border-gray-300 rounded shadow-sm text-sm">
+                        <h2 class="field-label">Hazard class</h2>
+                        <select name="hazard_class" class="field-input">
                             <option value="">Any</option>
                             @foreach ($hazardClasses as $class)
                                 <option value="{{ $class }}" @selected(request('hazard_class') === $class)>{{ $class }}</option>
@@ -97,7 +106,7 @@
                 @endif
 
                 <input type="hidden" name="sort" value="{{ request('sort') }}">
-                <button type="submit" class="bg-gray-900 text-white px-4 py-2 rounded text-sm">Apply filters</button>
+                <button type="submit" class="btn-primary w-full">Apply filters</button>
             </form>
 
             <script>
@@ -120,8 +129,8 @@
             </script>
 
             <div class="md:col-span-3">
-                <div class="flex items-center justify-between mb-4">
-                    <p class="text-sm text-gray-500">{{ $products->total() }} products</p>
+                <div class="flex items-center justify-between mb-5">
+                    <p class="text-sm text-ink-500">{{ $products->total() }} products</p>
                     <form method="GET" id="sort-form" class="text-sm">
                         @foreach (request()->except('sort', 'page') as $key => $value)
                             @foreach ((array) $value as $v)
@@ -129,17 +138,20 @@
                             @endforeach
                         @endforeach
                         <label for="sort" class="sr-only">Sort</label>
-                        <select name="sort" id="sort" onchange="document.getElementById('sort-form').submit()" class="border-gray-300 rounded shadow-sm">
+                        <select name="sort" id="sort" onchange="document.getElementById('sort-form').submit()" class="field-input py-1.5">
                             <option value="newest" @selected(request('sort', 'newest') === 'newest')>Newest</option>
                             <option value="price_asc" @selected(request('sort') === 'price_asc')>Price: low to high</option>
                             <option value="price_desc" @selected(request('sort') === 'price_desc')>Price: high to low</option>
-                            <option value="name" @selected(request('sort') === 'name')>Name A–Z</option>
+                            <option value="name" @selected(request('sort') === 'name')>Name A&ndash;Z</option>
                         </select>
                     </form>
                 </div>
 
                 @if ($products->isEmpty())
-                    <p class="text-gray-500">No products match these filters.</p>
+                    <div class="card p-10 text-center">
+                        <svg class="mx-auto h-10 w-10 text-ink-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+                        <p class="mt-3 text-ink-500">No products match these filters.</p>
+                    </div>
                 @else
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         @foreach ($products as $product)

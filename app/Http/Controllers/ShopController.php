@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Cache\TagCache;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 
 class ShopController extends Controller
 {
@@ -35,7 +35,8 @@ class ShopController extends Controller
         // Facets are computed from the pre-filter category scope, so they're
         // identical for every filter/sort/page combination a visitor picks —
         // cache them per category instead of recomputing on every request.
-        $facets = Cache::tags(['products'])->remember(
+        $facets = TagCache::remember(
+            ['products'],
             'shop.facets.'.($category?->id ?? 'all'),
             3600,
             function () use ($query) {

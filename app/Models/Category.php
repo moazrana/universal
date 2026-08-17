@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
+use App\Services\Cache\TagCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Category extends Model
@@ -40,8 +40,8 @@ class Category extends Model
             }
         });
 
-        static::saved(fn () => Cache::tags(['categories', 'products'])->flush());
-        static::deleted(fn () => Cache::tags(['categories', 'products'])->flush());
+        static::saved(fn () => TagCache::flush(['categories', 'products']));
+        static::deleted(fn () => TagCache::flush(['categories', 'products']));
     }
 
     protected function uniqueSlug(string $name): string

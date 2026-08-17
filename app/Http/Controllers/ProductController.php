@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Cache\TagCache;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
@@ -18,7 +18,8 @@ class ProductController extends Controller
         $product->load(['images', 'category', 'brand']);
         $product->incrementQuietly('views_count');
 
-        $related = Cache::tags(['products'])->remember(
+        $related = TagCache::remember(
+            ['products'],
             "product.{$product->id}.related",
             3600,
             fn () => Product::active()

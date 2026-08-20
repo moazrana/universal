@@ -15,7 +15,7 @@ class HomeController extends Controller
             ['products'],
             'home.featured',
             3600,
-            fn () => Product::active()->featured()->with('primaryImage')->latest()->take(8)->get()
+            fn () => Product::active()->featured()->with(['primaryImage', 'variations'])->latest()->take(8)->get()
         );
 
         $categories = TagCache::remember(

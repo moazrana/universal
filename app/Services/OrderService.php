@@ -65,11 +65,16 @@ class OrderService
             ]);
 
             foreach ($cart->items as $item) {
+                $variation = $item->variation;
+                $stockOwner = $variation ?? $item->product;
+
                 $order->items()->create([
                     'product_id' => $item->product_id,
+                    'product_variation_id' => $variation?->id,
                     'product_name' => $item->product->name,
-                    'sku' => $item->product->sku,
-                    'unit_price' => $item->product->currentPrice(),
+                    'variation_label' => $variation?->label(),
+                    'sku' => $variation?->sku ?? $item->product->sku,
+                    'unit_price' => $item->unitPrice(),
                     'quantity' => $item->quantity,
                     'line_total' => $item->lineTotal(),
                 ]);
@@ -77,8 +82,8 @@ class OrderService
                 // Online payments reserve stock only once the gateway confirms
                 // payment (confirmOnlinePayment) so an abandoned checkout
                 // doesn't lock stock away indefinitely.
-                if ($isCod && $item->product->manage_stock) {
-                    $item->product->decrement('stock_quantity', $item->quantity);
+                if ($isCod && $stockOwner->manage_stock) {
+                    $stockOwner->decrement('stock_quantity', $item->quantity);
                 }
             }
 
@@ -132,9 +137,11 @@ class OrderService
                 'status' => 'processing',
             ]);
 
-            foreach ($order->items()->with('product')->get() as $item) {
-                if ($item->product && $item->product->manage_stock) {
-                    $item->product->decrement('stock_quantity', $item->quantity);
+            foreach ($order->items()->with(['product', 'variation'])->get() as $item) {
+                $stockOwner = $item->variation ?? $item->product;
+
+                if ($stockOwner && $stockOwner->manage_stock) {
+                    $stockOwner->decrement('stock_quantity', $item->quantity);
                 }
             }
 
@@ -148,10 +155,11 @@ class OrderService
     {
         foreach ($cart->items as $item) {
             $product = $item->product;
+            $stockOwner = $item->variation ?? $product;
 
-            if ($product->manage_stock && ($product->stock_status !== 'in_stock' || $item->quantity > $product->stock_quantity)) {
+            if ($stockOwner->manage_stock && ($stockOwner->stock_status !== 'in_stock' || $item->quantity > $stockOwner->stock_quantity)) {
                 throw ValidationException::withMessages([
-                    'cart' => "\"{$product->name}\" no longer has enough stock ({$product->stock_quantity} available). Please update your cart.",
+                    'cart' => "\"{$product->name}\" no longer has enough stock ({$stockOwner->stock_quantity} available). Please update your cart.",
                 ]);
             }
         }

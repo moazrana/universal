@@ -98,4 +98,55 @@ class CatalogTest extends TestCase
         $response->assertRedirect('/admin/categories');
         $this->assertDatabaseHas('categories', ['name' => 'New Test Category', 'slug' => 'new-test-category']);
     }
+
+    private function productWithVariations(): Product
+    {
+        $category = Category::factory()->create();
+        $product = Product::factory()->for($category)->create(['is_active' => true, 'price' => 500]);
+
+        $attribute = $product->productAttributes()->create(['name' => 'Size', 'sort_order' => 0]);
+        $small = $attribute->values()->create(['value' => 'Small', 'sort_order' => 0]);
+        $large = $attribute->values()->create(['value' => 'Large', 'sort_order' => 1]);
+
+        $variationSmall = $product->variations()->create([
+            'sku' => 'VAR-S', 'price' => 400, 'stock_quantity' => 10,
+            'stock_status' => 'in_stock', 'manage_stock' => true, 'is_active' => true, 'sort_order' => 0,
+        ]);
+        $variationSmall->attributeValues()->sync([$small->id]);
+
+        $variationLarge = $product->variations()->create([
+            'sku' => 'VAR-L', 'price' => 600, 'stock_quantity' => 5,
+            'stock_status' => 'in_stock', 'manage_stock' => true, 'is_active' => true, 'sort_order' => 1,
+        ]);
+        $variationLarge->attributeValues()->sync([$large->id]);
+
+        $product->update(['has_variations' => true]);
+
+        return $product->fresh();
+    }
+
+    public function test_product_page_shows_variation_picker_and_price_range(): void
+    {
+        $product = $this->productWithVariations();
+
+        $response = $this->get(route('product.show', $product));
+
+        $response->assertStatus(200);
+        $response->assertSee('Size');
+        $response->assertSee('Small');
+        $response->assertSee('Large');
+        $response->assertSee('400.00', false);
+        $response->assertSee('600.00', false);
+    }
+
+    public function test_product_card_shows_a_price_range_for_variation_products(): void
+    {
+        $product = $this->productWithVariations();
+
+        $response = $this->get('/shop');
+
+        $response->assertStatus(200);
+        $response->assertSee('From');
+        $response->assertSee('400.00', false);
+    }
 }

@@ -2,6 +2,7 @@
     $pageTitle = $product->meta_title ?: $product->name.' | '.config('app.name');
     $pageDescription = $product->meta_description ?: str($product->short_description ?? $product->description ?? '')->limit(155)->value();
     $price = $product->currentPrice();
+    $range = $product->priceRange();
 
     $jsonLd = [
         '@context' => 'https://schema.org',
@@ -23,6 +24,40 @@
 
     if ($product->brand) {
         $jsonLd['brand'] = ['@type' => 'Brand', 'name' => $product->brand->name];
+    }
+
+    if ($product->has_variations) {
+        // One Offer per active variation — valid schema.org (offers accepts
+        // an array), and gives each SKU/price combination its own listing.
+        $jsonLd['offers'] = $product->variations->map(fn ($variation) => [
+            '@type' => 'Offer',
+            'sku' => $variation->sku,
+            'name' => $variation->label(),
+            'priceCurrency' => $product->currency,
+            'price' => (string) $variation->currentPrice(),
+            'availability' => $variation->inStock()
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/OutOfStock',
+            'url' => route('product.show', $product),
+        ])->values()->all();
+
+        $variationAttributes = $product->productAttributes->map(fn ($attribute) => [
+            'id' => $attribute->id,
+            'name' => $attribute->name,
+            'values' => $attribute->values->map(fn ($value) => ['id' => $value->id, 'value' => $value->value])->all(),
+        ])->all();
+
+        $variationMap = [];
+        foreach ($product->variations as $variation) {
+            $key = $variation->attributeValues->pluck('id')->sort()->values()->implode('-');
+            $variationMap[$key] = [
+                'id' => $variation->id,
+                'sku' => $variation->sku,
+                'currentPrice' => (string) $variation->currentPrice(),
+                'inStock' => $variation->inStock(),
+                'stockLabel' => str($variation->stock_status)->replace('_', ' ')->ucfirst()->value(),
+            ];
+        }
     }
 @endphp
 
@@ -63,21 +98,30 @@
                     @if ($product->unit) &middot; {{ $product->unit }} @endif
                 </p>
 
-                <div class="mt-5 flex items-center gap-3">
-                    @if ($product->isOnSale())
-                        <span class="text-ink-400 line-through">{{ $product->currency }} {{ number_format((float) $product->price, 2) }}</span>
-                        <span class="text-3xl font-extrabold text-ink-900">{{ $product->currency }} {{ number_format((float) $product->sale_price, 2) }}</span>
-                        <span class="badge-brand">On sale</span>
-                    @else
-                        <span class="text-3xl font-extrabold text-ink-900">{{ $product->currency }} {{ number_format((float) $product->price, 2) }}</span>
-                    @endif
-                </div>
+                @unless ($product->has_variations)
+                    <div class="mt-5 flex items-center gap-3">
+                        @if ($product->isOnSale())
+                            <span class="text-ink-400 line-through">{{ $product->currency }} {{ number_format((float) $product->price, 2) }}</span>
+                            <span class="text-3xl font-extrabold text-ink-900">{{ $product->currency }} {{ number_format((float) $product->sale_price, 2) }}</span>
+                            <span class="badge-brand">On sale</span>
+                        @else
+                            <span class="text-3xl font-extrabold text-ink-900">{{ $product->currency }} {{ number_format((float) $product->price, 2) }}</span>
+                        @endif
+                    </div>
 
-                @if ($product->stock_status === 'in_stock')
-                    <span class="badge-sage mt-3 w-fit">In stock</span>
+                    @if ($product->stock_status === 'in_stock')
+                        <span class="badge-sage mt-3 w-fit">In stock</span>
+                    @else
+                        <span class="badge-neutral mt-3 w-fit">{{ str($product->stock_status)->replace('_', ' ')->ucfirst() }}</span>
+                    @endif
                 @else
-                    <span class="badge-neutral mt-3 w-fit">{{ str($product->stock_status)->replace('_', ' ')->ucfirst() }}</span>
-                @endif
+                    <div class="mt-5 text-3xl font-extrabold text-ink-900">
+                        {{ $product->currency }} {{ number_format((float) $range['min'], 2) }}
+                        @if ($range['min'] !== $range['max'])
+                            &ndash; {{ number_format((float) $range['max'], 2) }}
+                        @endif
+                    </div>
+                @endunless
 
                 @if ($product->cas_number || $product->chemical_formula || $product->purity_grade || $product->hazard_class || $product->is_restricted)
                     <div class="mt-6 rounded-2xl bg-ink-50 ring-1 ring-ink-100 p-4 text-sm space-y-1.5">
@@ -103,22 +147,71 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('cart.items.store') }}" class="mt-6 flex flex-wrap items-center gap-3">
-                    @csrf
-                    <input type="hidden" name="product_id" value="{{ $product->id }}">
-                    <label for="quantity" class="sr-only">Quantity</label>
-                    <input type="number" name="quantity" id="quantity" min="1" max="999" value="1" class="field-input w-20 text-center">
-                    @if ($product->stock_status === 'in_stock')
-                        <button type="submit" class="btn-primary">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a1.125 1.125 0 0 0-1.083-1.362H5.106M7.5 14.25 5.106 5.272M6 18.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"/></svg>
-                            Add to cart
-                        </button>
-                    @else
-                        <button type="button" disabled title="Currently unavailable" class="btn-primary opacity-50 cursor-not-allowed">Add to cart</button>
-                    @endif
-                    <a href="mailto:muaazmehmood@gmail.com?subject={{ urlencode('Quote request: '.$product->name.' ('.$product->sku.')') }}"
-                        class="text-sm font-semibold link-brand">Request a quote</a>
-                </form>
+                @if ($product->has_variations)
+                    <div x-data="{
+                            attributes: {{ Illuminate\Support\Js::from($variationAttributes) }},
+                            variationMap: {{ Illuminate\Support\Js::from($variationMap) }},
+                            selected: {},
+                            get variation() {
+                                const ids = this.attributes.map(a => this.selected[a.id]).filter(v => v !== undefined && v !== '');
+                                if (ids.length !== this.attributes.length) return null;
+                                const key = ids.map(Number).sort((a, b) => a - b).join('-');
+                                return this.variationMap[key] ?? null;
+                            },
+                        }" class="mt-4">
+                        <div class="space-y-3 mb-4">
+                            <template x-for="attribute in attributes" :key="attribute.id">
+                                <div>
+                                    <label class="field-label" x-text="attribute.name"></label>
+                                    <select x-model="selected[attribute.id]" class="field-input">
+                                        <option value="" x-text="'Choose ' + attribute.name"></option>
+                                        <template x-for="value in attribute.values" :key="value.id">
+                                            <option :value="value.id" x-text="value.value"></option>
+                                        </template>
+                                    </select>
+                                </div>
+                            </template>
+                        </div>
+
+                        <p class="mb-4">
+                            <span class="badge-sage" x-show="variation && variation.inStock">In stock</span>
+                            <span class="badge-neutral" x-show="variation && !variation.inStock" x-text="variation ? variation.stockLabel : ''"></span>
+                            <span class="text-sm text-ink-500" x-show="!variation">Select every option to see availability.</span>
+                        </p>
+
+                        <form method="POST" action="{{ route('cart.items.store') }}" class="flex flex-wrap items-center gap-3">
+                            @csrf
+                            <input type="hidden" name="product_id" value="{{ $product->id }}">
+                            <input type="hidden" name="product_variation_id" :value="variation ? variation.id : ''">
+                            <label for="quantity" class="sr-only">Quantity</label>
+                            <input type="number" name="quantity" id="quantity" min="1" max="999" value="1" class="field-input w-20 text-center">
+                            <button type="submit" class="btn-primary" :disabled="! variation || ! variation.inStock"
+                                :class="{ 'opacity-50 cursor-not-allowed': ! variation || ! variation.inStock }">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a1.125 1.125 0 0 0-1.083-1.362H5.106M7.5 14.25 5.106 5.272M6 18.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"/></svg>
+                                Add to cart
+                            </button>
+                            <a href="mailto:muaazmehmood@gmail.com?subject={{ urlencode('Quote request: '.$product->name.' ('.$product->sku.')') }}"
+                                class="text-sm font-semibold link-brand">Request a quote</a>
+                        </form>
+                    </div>
+                @else
+                    <form method="POST" action="{{ route('cart.items.store') }}" class="mt-6 flex flex-wrap items-center gap-3">
+                        @csrf
+                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                        <label for="quantity" class="sr-only">Quantity</label>
+                        <input type="number" name="quantity" id="quantity" min="1" max="999" value="1" class="field-input w-20 text-center">
+                        @if ($product->stock_status === 'in_stock')
+                            <button type="submit" class="btn-primary">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a1.125 1.125 0 0 0-1.083-1.362H5.106M7.5 14.25 5.106 5.272M6 18.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"/></svg>
+                                Add to cart
+                            </button>
+                        @else
+                            <button type="button" disabled title="Currently unavailable" class="btn-primary opacity-50 cursor-not-allowed">Add to cart</button>
+                        @endif
+                        <a href="mailto:muaazmehmood@gmail.com?subject={{ urlencode('Quote request: '.$product->name.' ('.$product->sku.')') }}"
+                            class="text-sm font-semibold link-brand">Request a quote</a>
+                    </form>
+                @endif
 
                 <div class="mt-6 text-sm text-ink-500 flex items-center gap-2">
                     <svg class="h-4 w-4 text-sage-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>

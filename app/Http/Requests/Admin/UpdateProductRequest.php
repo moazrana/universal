@@ -2,14 +2,23 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Admin\Concerns\ValidatesProductVariations;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateProductRequest extends FormRequest
 {
+    use ValidatesProductVariations;
+
     public function authorize(): bool
     {
         return $this->user()->can('update', $this->route('product'));
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(fn (Validator $v) => $this->validateVariationSkusAreUnique($v));
     }
 
     public function rules(): array
@@ -17,6 +26,7 @@ class UpdateProductRequest extends FormRequest
         $product = $this->route('product');
 
         return [
+            ...$this->variationRules(),
             'category_id' => ['required', 'exists:categories,id'],
             'brand_id' => ['nullable', 'exists:brands,id'],
 

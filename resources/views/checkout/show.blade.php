@@ -125,7 +125,7 @@
                 <ul class="text-sm divide-y divide-ink-100 mb-3">
                     @foreach ($cart->items as $item)
                         <li class="py-2 flex justify-between gap-2">
-                            <span class="text-ink-700">{{ $item->product->name }} &times; {{ $item->quantity }}</span>
+                            <span class="text-ink-700">{{ $item->product->name }}{{ $item->variation ? ' ('.$item->variation->label().')' : '' }} &times; {{ $item->quantity }}</span>
                             <span class="text-ink-900">{{ number_format($item->lineTotal(), 2) }}</span>
                         </li>
                     @endforeach

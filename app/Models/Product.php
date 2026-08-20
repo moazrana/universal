@@ -26,6 +26,7 @@ class Product extends Model
         'description',
         'price',
         'sale_price',
+        'has_variations',
         'currency',
         'stock_quantity',
         'stock_status',
@@ -55,6 +56,7 @@ class Product extends Model
         return [
             'price' => 'decimal:2',
             'sale_price' => 'decimal:2',
+            'has_variations' => 'boolean',
             'manage_stock' => 'boolean',
             'is_restricted' => 'boolean',
             'requires_end_use_declaration' => 'boolean',
@@ -111,6 +113,16 @@ class Product extends Model
         return $this->hasOne(ProductImage::class)->where('is_primary', true);
     }
 
+    public function productAttributes(): HasMany
+    {
+        return $this->hasMany(ProductAttribute::class)->orderBy('sort_order');
+    }
+
+    public function variations(): HasMany
+    {
+        return $this->hasMany(ProductVariation::class)->orderBy('sort_order');
+    }
+
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);
@@ -137,6 +149,31 @@ class Product extends Model
     public function isOnSale(): bool
     {
         return $this->sale_price !== null && $this->sale_price < $this->price;
+    }
+
+    /**
+     * @return array{min: string, max: string}
+     */
+    public function priceRange(): array
+    {
+        if (! $this->has_variations) {
+            $price = $this->currentPrice();
+
+            return ['min' => $price, 'max' => $price];
+        }
+
+        $prices = $this->variations->where('is_active', true)->map(fn (ProductVariation $v) => (float) $v->currentPrice());
+
+        if ($prices->isEmpty()) {
+            $price = $this->currentPrice();
+
+            return ['min' => $price, 'max' => $price];
+        }
+
+        return [
+            'min' => number_format($prices->min(), 2, '.', ''),
+            'max' => number_format($prices->max(), 2, '.', ''),
+        ];
     }
 
     public function getRouteKeyName(): string

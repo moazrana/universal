@@ -25,7 +25,14 @@
         @endif
 
         <div class="mt-2.5 flex items-center gap-2">
-            @if ($product->isOnSale())
+            @if ($product->has_variations)
+                @php $range = $product->priceRange(); @endphp
+                @if ($range['min'] === $range['max'])
+                    <span class="font-bold text-ink-900">{{ $product->currency }} {{ number_format((float) $range['min'], 2) }}</span>
+                @else
+                    <span class="font-bold text-ink-900">From {{ $product->currency }} {{ number_format((float) $range['min'], 2) }}</span>
+                @endif
+            @elseif ($product->isOnSale())
                 <span class="text-ink-400 line-through text-sm">{{ $product->currency }} {{ number_format((float) $product->price, 2) }}</span>
                 <span class="font-bold text-ink-900">{{ $product->currency }} {{ number_format((float) $product->sale_price, 2) }}</span>
             @else

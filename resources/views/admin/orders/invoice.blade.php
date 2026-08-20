@@ -57,7 +57,7 @@
         <tbody class="divide-y divide-gray-100">
             @foreach ($order->items as $item)
                 <tr>
-                    <td class="py-2">{{ $item->product_name }}</td>
+                    <td class="py-2">{{ $item->product_name }}{{ $item->variation_label ? ' — '.$item->variation_label : '' }}</td>
                     <td class="py-2 text-gray-500">{{ $item->sku }}</td>
                     <td class="py-2">{{ $item->quantity }}</td>
                     <td class="py-2 text-right">{{ $order->currency }} {{ number_format((float) $item->unit_price, 2) }}</td>

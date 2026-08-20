@@ -85,7 +85,7 @@ class ShopController extends Controller
             default => $query->latest(),
         };
 
-        $products = $query->with(['primaryImage', 'brand'])->paginate(12)->withQueryString();
+        $products = $query->with(['primaryImage', 'brand', 'variations'])->paginate(12)->withQueryString();
 
         $categories = Category::whereNull('parent_id')->where('is_active', true)->orderBy('sort_order')->get();
 

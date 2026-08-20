@@ -32,6 +32,9 @@
                                     @else
                                         {{ $item->product_name }}
                                     @endif
+                                    @if ($item->variation_label)
+                                        <p class="text-xs text-ink-500">{{ $item->variation_label }}</p>
+                                    @endif
                                 </td>
                                 <td class="td-admin text-ink-500 font-mono text-xs">{{ $item->sku }}</td>
                                 <td class="td-admin">{{ $order->currency }} {{ number_format((float) $item->unit_price, 2) }}</td>

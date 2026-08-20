@@ -40,7 +40,10 @@
 
                             <div class="flex-1 min-w-[10rem]">
                                 <a href="{{ route('product.show', $item->product) }}" class="font-semibold text-ink-900 hover:text-brand-700">{{ $item->product->name }}</a>
-                                <p class="text-sm text-ink-500">{{ $item->product->currency }} {{ number_format((float) $item->product->currentPrice(), 2) }} @if ($item->product->unit) &middot; {{ $item->product->unit }} @endif</p>
+                                @if ($item->variation)
+                                    <p class="text-xs text-ink-500">{{ $item->variation->label() }}</p>
+                                @endif
+                                <p class="text-sm text-ink-500">{{ $item->product->currency }} {{ number_format($item->unitPrice(), 2) }} @if ($item->product->unit) &middot; {{ $item->product->unit }} @endif</p>
 
                                 @if ($item->product->is_restricted)
                                     <p class="text-xs text-amber-700 mt-1">Restricted item.</p>

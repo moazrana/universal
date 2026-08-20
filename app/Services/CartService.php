@@ -6,6 +6,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Coupon;
 use App\Models\Product;
+use App\Models\ProductVariation;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -18,7 +19,7 @@ class CartService
             ? Cart::firstOrCreate(['user_id' => Auth::id()])
             : Cart::firstOrCreate(['session_id' => session()->getId(), 'user_id' => null]);
 
-        return $cart->load(['items.product.primaryImage', 'coupon']);
+        return $cart->load(['items.product.primaryImage', 'items.variation.attributeValues.attribute', 'coupon']);
     }
 
     /**
@@ -33,19 +34,22 @@ class CartService
         return $cart?->items()->sum('quantity') ?? 0;
     }
 
-    public function add(Product $product, int $quantity): CartItem
+    public function add(Product $product, int $quantity, ?ProductVariation $variation = null): CartItem
     {
-        $this->assertInStock($product, $quantity);
+        $this->assertInStock($product, $quantity, $variation);
 
         $cart = $this->current();
 
-        $item = $cart->items()->where('product_id', $product->id)->first();
+        $item = $cart->items()
+            ->where('product_id', $product->id)
+            ->where('product_variation_id', $variation?->id)
+            ->first();
         $newQuantity = $item ? $item->quantity + $quantity : $quantity;
 
-        $this->assertInStock($product, $newQuantity);
+        $this->assertInStock($product, $newQuantity, $variation);
 
         return $cart->items()->updateOrCreate(
-            ['product_id' => $product->id],
+            ['product_id' => $product->id, 'product_variation_id' => $variation?->id],
             ['quantity' => $newQuantity]
         );
     }
@@ -58,7 +62,7 @@ class CartService
             return;
         }
 
-        $this->assertInStock($item->product, $quantity);
+        $this->assertInStock($item->product, $quantity, $item->variation);
 
         $item->update(['quantity' => $quantity]);
     }
@@ -98,10 +102,13 @@ class CartService
         $userCart = Cart::firstOrCreate(['user_id' => $user->id]);
 
         foreach ($guestCart->items as $guestItem) {
-            $existing = $userCart->items()->where('product_id', $guestItem->product_id)->first();
+            $existing = $userCart->items()
+                ->where('product_id', $guestItem->product_id)
+                ->where('product_variation_id', $guestItem->product_variation_id)
+                ->first();
 
             $userCart->items()->updateOrCreate(
-                ['product_id' => $guestItem->product_id],
+                ['product_id' => $guestItem->product_id, 'product_variation_id' => $guestItem->product_variation_id],
                 ['quantity' => ($existing?->quantity ?? 0) + $guestItem->quantity]
             );
         }
@@ -109,15 +116,17 @@ class CartService
         $guestCart->delete();
     }
 
-    private function assertInStock(Product $product, int $quantity): void
+    private function assertInStock(Product $product, int $quantity, ?ProductVariation $variation = null): void
     {
-        if (! $product->manage_stock) {
+        $tracked = $variation ?? $product;
+
+        if (! $tracked->manage_stock) {
             return;
         }
 
-        if ($product->stock_status !== 'in_stock' || $quantity > $product->stock_quantity) {
+        if ($tracked->stock_status !== 'in_stock' || $quantity > $tracked->stock_quantity) {
             throw ValidationException::withMessages([
-                'quantity' => "Only {$product->stock_quantity} of {$product->name} available.",
+                'quantity' => "Only {$tracked->stock_quantity} of {$product->name} available.",
             ]);
         }
     }

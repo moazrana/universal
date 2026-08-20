@@ -7,6 +7,7 @@ use App\Http\Requests\ApplyCouponRequest;
 use App\Http\Requests\UpdateCartItemRequest;
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Models\ProductVariation;
 use App\Services\CartService;
 use App\Services\ShippingService;
 use Illuminate\Http\RedirectResponse;
@@ -33,9 +34,12 @@ class CartController extends Controller
     public function store(AddToCartRequest $request): RedirectResponse
     {
         $product = Product::findOrFail($request->validated('product_id'));
+        $variation = $request->validated('product_variation_id')
+            ? ProductVariation::findOrFail($request->validated('product_variation_id'))
+            : null;
 
         try {
-            $this->cartService->add($product, (int) $request->validated('quantity'));
+            $this->cartService->add($product, (int) $request->validated('quantity'), $variation);
         } catch (ValidationException $e) {
             return back()->withErrors($e->errors());
         }

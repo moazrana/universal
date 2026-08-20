@@ -15,7 +15,10 @@ class ProductController extends Controller
     {
         abort_unless($product->is_active, 404);
 
-        $product->load(['images', 'category', 'brand']);
+        $product->load([
+            'images', 'category', 'brand', 'productAttributes.values',
+            'variations' => fn ($q) => $q->active()->with('attributeValues.attribute'),
+        ]);
         $product->incrementQuietly('views_count');
 
         $related = TagCache::remember(
@@ -25,7 +28,7 @@ class ProductController extends Controller
             fn () => Product::active()
                 ->where('category_id', $product->category_id)
                 ->where('id', '!=', $product->id)
-                ->with('primaryImage')
+                ->with(['primaryImage', 'variations'])
                 ->limit(4)
                 ->get()
         );

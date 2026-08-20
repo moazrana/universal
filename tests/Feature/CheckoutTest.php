@@ -64,6 +64,43 @@ class CheckoutTest extends TestCase
         $this->actingAs($customer)->get(route('cart.index'))->assertSee('cart is empty', false);
     }
 
+    public function test_checkout_snapshots_the_chosen_variation_and_decrements_its_stock(): void
+    {
+        Mail::fake();
+
+        $customer = User::factory()->create();
+        $category = Category::factory()->create();
+        $product = Product::factory()->for($category)->create(['is_active' => true, 'stock_quantity' => 0]);
+
+        $attribute = $product->productAttributes()->create(['name' => 'Size', 'sort_order' => 0]);
+        $small = $attribute->values()->create(['value' => 'Small', 'sort_order' => 0]);
+
+        $variation = $product->variations()->create([
+            'sku' => 'VAR-S', 'price' => 400, 'stock_quantity' => 5,
+            'stock_status' => 'in_stock', 'manage_stock' => true, 'is_active' => true, 'sort_order' => 0,
+        ]);
+        $variation->attributeValues()->sync([$small->id]);
+        $product->update(['has_variations' => true]);
+
+        $this->actingAs($customer)->post(route('cart.items.store'), [
+            'product_id' => $product->id, 'product_variation_id' => $variation->id, 'quantity' => 2,
+        ]);
+
+        $this->actingAs($customer)->post(route('checkout.store'), $this->checkoutPayload());
+
+        $this->assertDatabaseHas('order_items', [
+            'product_variation_id' => $variation->id,
+            'variation_label' => 'Size: Small',
+            'sku' => 'VAR-S',
+            'unit_price' => 400,
+            'quantity' => 2,
+        ]);
+
+        // The variation's own stock decremented, not the base product's.
+        $this->assertSame(3, $variation->fresh()->stock_quantity);
+        $this->assertSame(0, $product->fresh()->stock_quantity);
+    }
+
     public function test_safepay_is_rejected_when_not_enabled(): void
     {
         config(['payments.safepay.enabled' => false]);

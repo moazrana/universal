@@ -9,6 +9,71 @@
             $initialSpecs[] = ['key' => $k, 'value' => $v];
         }
     }
+
+    // Variations: attribute rows (name + comma-separated values) and the
+    // generated variation rows, seeded from old() on a failed validation
+    // redisplay, else from the product's saved attributes/variations.
+    if (old('attributes')) {
+        $sourceAttributes = collect(old('attributes'))->map(fn ($row) => [
+            'name' => $row['name'] ?? '',
+            'valuesText' => implode(', ', $row['values'] ?? []),
+        ])->all();
+    } elseif (! empty($product?->productAttributes)) {
+        $sourceAttributes = $product->productAttributes->map(fn ($attribute) => [
+            'name' => $attribute->name,
+            'valuesText' => $attribute->values->pluck('value')->implode(', '),
+        ])->all();
+    } else {
+        $sourceAttributes = [];
+    }
+
+    // Flatten attribute rows into the same index order the server assigns
+    // in ProductVariationService::sync(), so old('variations.*.attribute_value_indexes')
+    // can be mapped back to readable attribute/value pairs on redisplay.
+    $flatAttributeValues = [];
+    foreach ($sourceAttributes as $row) {
+        $name = trim($row['name']);
+        $values = array_values(array_filter(array_map('trim', explode(',', $row['valuesText']))));
+        if ($name === '' || empty($values)) {
+            continue;
+        }
+        foreach ($values as $value) {
+            $flatAttributeValues[] = ['attr' => $name, 'value' => $value];
+        }
+    }
+
+    if (old('variations')) {
+        $initialVariations = collect(old('variations'))->map(fn ($row) => [
+            'id' => $row['id'] ?: null,
+            'combo' => collect($row['attribute_value_indexes'] ?? [])
+                ->map(fn ($i) => $flatAttributeValues[$i] ?? null)
+                ->filter()
+                ->values()
+                ->all(),
+            'sku' => $row['sku'] ?? '',
+            'price' => $row['price'] ?? '',
+            'sale_price' => $row['sale_price'] ?? '',
+            'stock_quantity' => $row['stock_quantity'] ?? 0,
+            'stock_status' => $row['stock_status'] ?? 'in_stock',
+            'is_active' => isset($row['is_active']) && $row['is_active'] !== '0',
+        ])->all();
+    } elseif (! empty($product?->variations)) {
+        $initialVariations = $product->variations->map(fn ($variation) => [
+            'id' => $variation->id,
+            'combo' => $variation->attributeValues->map(fn ($value) => [
+                'attr' => $value->attribute->name,
+                'value' => $value->value,
+            ])->all(),
+            'sku' => $variation->sku,
+            'price' => (string) $variation->price,
+            'sale_price' => $variation->sale_price !== null ? (string) $variation->sale_price : '',
+            'stock_quantity' => $variation->stock_quantity,
+            'stock_status' => $variation->stock_status,
+            'is_active' => $variation->is_active,
+        ])->all();
+    } else {
+        $initialVariations = [];
+    }
 @endphp
 
 @csrf
@@ -86,6 +151,126 @@
         <input type="hidden" name="manage_stock" value="0">
         <input type="checkbox" name="manage_stock" id="manage_stock" value="1" @checked(old('manage_stock', $product->manage_stock ?? true)) class="checkbox-input">
         <label for="manage_stock" class="text-sm text-ink-700">Manage stock</label>
+    </div>
+</div>
+
+<h2 class="form-section-heading">Variations</h2>
+<div class="mb-8"
+    x-data="{
+        attributeRows: {{ Illuminate\Support\Js::from($sourceAttributes) }},
+        variations: {{ Illuminate\Support\Js::from($initialVariations) }},
+        splitValues(text) {
+            return (text || '').split(',').map(s => s.trim()).filter(Boolean);
+        },
+        flatIndexFor(attr, value) {
+            let idx = 0;
+            for (const row of this.attributeRows) {
+                const name = (row.name || '').trim();
+                const values = this.splitValues(row.valuesText);
+                if (! name || ! values.length) continue;
+                for (const v of values) {
+                    if (name === attr && v === value) return idx;
+                    idx++;
+                }
+            }
+            return null;
+        },
+        generate() {
+            const attrs = this.attributeRows
+                .map(r => ({ name: (r.name || '').trim(), values: this.splitValues(r.valuesText) }))
+                .filter(r => r.name && r.values.length);
+            if (! attrs.length) { this.variations = []; return; }
+            let combos = [[]];
+            attrs.forEach(attr => {
+                const next = [];
+                combos.forEach(combo => attr.values.forEach(v => next.push([...combo, { attr: attr.name, value: v }])));
+                combos = next;
+            });
+            const keyOf = combo => combo.map(c => c.attr + '::' + c.value).join('|');
+            const existing = {};
+            this.variations.forEach(v => existing[keyOf(v.combo)] = v);
+            this.variations = combos.map(combo => existing[keyOf(combo)] ?? {
+                id: null,
+                combo,
+                sku: '',
+                price: '',
+                sale_price: '',
+                stock_quantity: 0,
+                stock_status: 'in_stock',
+                is_active: true,
+            });
+        },
+    }">
+    <p class="field-hint mb-3">Define attributes such as Size or Color below, then generate a priced, stocked row for every combination. Leave this empty for a simple, single-price product.</p>
+
+    <div class="space-y-2 mb-4">
+        <template x-for="(row, ai) in attributeRows" :key="ai">
+            <div class="flex gap-2">
+                <input type="text" x-model="row.name" placeholder="Attribute (e.g. Size)" class="field-input w-1/4 text-sm">
+                <input type="text" x-model="row.valuesText" placeholder="Values, comma separated (e.g. 500ml, 1L, 5L)" class="field-input flex-1 text-sm">
+                <button type="button" @click="attributeRows.splice(ai, 1)" class="icon-btn-danger shrink-0" title="Remove">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+                </button>
+                <input type="hidden" :name="`attributes[${ai}][name]`" :value="row.name">
+                <template x-for="(v, vi) in splitValues(row.valuesText)" :key="vi">
+                    <input type="hidden" :name="`attributes[${ai}][values][${vi}]`" :value="v">
+                </template>
+            </div>
+        </template>
+        <button type="button" @click="attributeRows.push({ name: '', valuesText: '' })" class="text-sm font-medium link-brand">+ Add attribute</button>
+    </div>
+
+    <button type="button" @click="generate()" x-show="attributeRows.length" class="btn-secondary mb-4">Generate variation rows</button>
+
+    <div class="overflow-x-auto" x-show="variations.length">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-left text-ink-500">
+                    <th class="pb-2 pr-3 font-medium">Options</th>
+                    <th class="pb-2 pr-3 font-medium">SKU</th>
+                    <th class="pb-2 pr-3 font-medium">Price</th>
+                    <th class="pb-2 pr-3 font-medium">Sale price</th>
+                    <th class="pb-2 pr-3 font-medium">Stock</th>
+                    <th class="pb-2 pr-3 font-medium">Status</th>
+                    <th class="pb-2 pr-3 font-medium">Active</th>
+                    <th class="pb-2"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <template x-for="(row, vi) in variations" :key="vi">
+                    <tr class="border-t border-ink-100">
+                        <td class="py-2 pr-3 font-medium text-ink-700 whitespace-nowrap">
+                            <span x-text="row.combo.map(c => c.value).join(' / ')"></span>
+                            <input type="hidden" :name="`variations[${vi}][id]`" :value="row.id ?? ''">
+                            <input type="hidden" :name="`variations[${vi}][manage_stock]`" value="1">
+                            <template x-for="(pair, pi) in row.combo" :key="pi">
+                                <input type="hidden" :name="`variations[${vi}][attribute_value_indexes][${pi}]`" :value="flatIndexFor(pair.attr, pair.value)">
+                            </template>
+                        </td>
+                        <td class="py-2 pr-3"><input type="text" x-model="row.sku" :name="`variations[${vi}][sku]`" class="field-input text-sm w-32"></td>
+                        <td class="py-2 pr-3"><input type="number" step="0.01" min="0" x-model="row.price" :name="`variations[${vi}][price]`" class="field-input text-sm w-24"></td>
+                        <td class="py-2 pr-3"><input type="number" step="0.01" min="0" x-model="row.sale_price" :name="`variations[${vi}][sale_price]`" class="field-input text-sm w-24"></td>
+                        <td class="py-2 pr-3"><input type="number" min="0" x-model="row.stock_quantity" :name="`variations[${vi}][stock_quantity]`" class="field-input text-sm w-20"></td>
+                        <td class="py-2 pr-3">
+                            <select x-model="row.stock_status" :name="`variations[${vi}][stock_status]`" class="field-input text-sm">
+                                @foreach (['in_stock' => 'In stock', 'out_of_stock' => 'Out of stock', 'on_backorder' => 'On backorder', 'made_to_order' => 'Made to order'] as $value => $label)
+                                    <option value="{{ $value }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </td>
+                        <td class="py-2 pr-3 text-center">
+                            <input type="checkbox" x-model="row.is_active" class="checkbox-input">
+                            <input type="hidden" :name="`variations[${vi}][is_active]`" :value="row.is_active ? '1' : '0'">
+                        </td>
+                        <td class="py-2">
+                            <button type="button" @click="variations.splice(vi, 1)" class="icon-btn-danger" title="Remove">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+                            </button>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
     </div>
 </div>
 

@@ -25,7 +25,7 @@
         <div class="card divide-y divide-ink-100 mb-6 overflow-hidden">
             @foreach ($order->items as $item)
                 <div class="p-4 flex justify-between text-sm">
-                    <span class="text-ink-700">{{ $item->product_name }} ({{ $item->sku }}) &times; {{ $item->quantity }}</span>
+                    <span class="text-ink-700">{{ $item->product_name }}{{ $item->variation_label ? ' — '.$item->variation_label : '' }} ({{ $item->sku }}) &times; {{ $item->quantity }}</span>
                     <span class="text-ink-900 font-medium">{{ $order->currency }} {{ number_format((float) $item->line_total, 2) }}</span>
                 </div>
             @endforeach

@@ -25,7 +25,7 @@ class SearchController extends Controller
                         ->orWhere('sku', 'like', "%{$term}%")
                         ->orWhere('cas_number', 'like', "%{$term}%");
                 })
-                ->with('primaryImage')
+                ->with(['primaryImage', 'variations'])
                 ->paginate(12)
                 ->withQueryString();
         }

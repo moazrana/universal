@@ -7,7 +7,7 @@ Order **{{ $order->order_number }}** has been received.
 | Item | Qty | Line total |
 | :--- | :-: | ---------: |
 @foreach ($order->items as $item)
-| {{ $item->product_name }} ({{ $item->sku }}) | {{ $item->quantity }} | {{ $order->currency }} {{ number_format((float) $item->line_total, 2) }} |
+| {{ $item->product_name }}{{ $item->variation_label ? ' — '.$item->variation_label : '' }} ({{ $item->sku }}) | {{ $item->quantity }} | {{ $order->currency }} {{ number_format((float) $item->line_total, 2) }} |
 @endforeach
 </x-mail::table>
 

@@ -10,6 +10,7 @@ class CartItem extends Model
     protected $fillable = [
         'cart_id',
         'product_id',
+        'product_variation_id',
         'quantity',
     ];
 
@@ -23,8 +24,18 @@ class CartItem extends Model
         return $this->belongsTo(Product::class);
     }
 
+    public function variation(): BelongsTo
+    {
+        return $this->belongsTo(ProductVariation::class, 'product_variation_id');
+    }
+
+    public function unitPrice(): float
+    {
+        return (float) ($this->variation?->currentPrice() ?? $this->product->currentPrice());
+    }
+
     public function lineTotal(): float
     {
-        return (float) $this->product->currentPrice() * $this->quantity;
+        return $this->unitPrice() * $this->quantity;
     }
 }

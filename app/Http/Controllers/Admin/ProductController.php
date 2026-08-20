@@ -8,12 +8,18 @@ use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\ProductVariationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProductController extends Controller
 {
+    public function __construct(private ProductVariationService $variations)
+    {
+        //
+    }
+
     public function index(): View
     {
         $this->authorize('viewAny', Product::class);
@@ -45,6 +51,8 @@ class ProductController extends Controller
 
         $product = Product::create($data);
 
+        $this->variations->sync($product, $request->input('attributes', []), $request->input('variations', []));
+
         return redirect()->route('admin.products.edit', $product)->with('status', 'Product created. Add images below.');
     }
 
@@ -54,7 +62,7 @@ class ProductController extends Controller
 
         $categories = Category::orderBy('name')->get();
         $brands = Brand::orderBy('name')->get();
-        $product->load('images');
+        $product->load(['images', 'productAttributes.values', 'variations.attributeValues.attribute']);
 
         return view('admin.products.edit', compact('product', 'categories', 'brands'));
     }
@@ -71,6 +79,8 @@ class ProductController extends Controller
         }
 
         $product->update($data);
+
+        $this->variations->sync($product, $request->input('attributes', []), $request->input('variations', []));
 
         return redirect()->route('admin.products.edit', $product)->with('status', 'Product updated.');
     }
@@ -94,7 +104,7 @@ class ProductController extends Controller
 
     private function prepareData(StoreProductRequest|UpdateProductRequest $request): array
     {
-        $data = $request->safe()->except(['spec_keys', 'spec_values', 'msds_file']);
+        $data = $request->safe()->except(['spec_keys', 'spec_values', 'msds_file', 'attributes', 'variations']);
 
         $keys = $request->input('spec_keys', []);
         $values = $request->input('spec_values', []);

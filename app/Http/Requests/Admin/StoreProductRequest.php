@@ -69,4 +69,11 @@ class StoreProductRequest extends FormRequest
             'is_featured' => ['boolean'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'sale_price' => 'discounted price',
+        ];
+    }
 }

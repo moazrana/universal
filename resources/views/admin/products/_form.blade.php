@@ -132,7 +132,7 @@
         <input type="number" step="0.01" min="0" name="price" id="price" value="{{ old('price', $product->price ?? '') }}" required class="field-input">
     </div>
     <div>
-        <label class="field-label" for="sale_price">Sale price (PKR)</label>
+        <label class="field-label" for="sale_price">Discounted price (PKR)</label>
         <input type="number" step="0.01" min="0" name="sale_price" id="sale_price" value="{{ old('sale_price', $product->sale_price ?? '') }}" class="field-input">
     </div>
     <div>
@@ -229,7 +229,7 @@
                     <th class="pb-2 pr-3 font-medium">Options</th>
                     <th class="pb-2 pr-3 font-medium">SKU</th>
                     <th class="pb-2 pr-3 font-medium">Price</th>
-                    <th class="pb-2 pr-3 font-medium">Sale price</th>
+                    <th class="pb-2 pr-3 font-medium">Discounted price</th>
                     <th class="pb-2 pr-3 font-medium">Stock</th>
                     <th class="pb-2 pr-3 font-medium">Status</th>
                     <th class="pb-2 pr-3 font-medium">Active</th>

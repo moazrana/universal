@@ -44,6 +44,20 @@ class ProductImportTest extends TestCase
         $this->get(route('admin.products.import'))->assertRedirect('/root');
     }
 
+    public function test_admin_sees_the_import_results_table(): void
+    {
+        Category::create(['name' => 'Laboratory Equipment', 'is_active' => true]);
+
+        $this->actingAs($this->admin())
+            ->followingRedirects()
+            ->post(route('admin.products.import.store'), [
+                'file' => $this->jsonFile([['category' => 'Laboratory Equipment', 'name' => 'Water Bath', 'sku' => 'WB-4', 'price' => 30000]]),
+            ])
+            ->assertOk()
+            ->assertSee('1 created, 0 skipped, 0 failed.')
+            ->assertSee('WB-4');
+    }
+
     public function test_customer_without_a_role_cannot_import(): void
     {
         $user = User::factory()->create();

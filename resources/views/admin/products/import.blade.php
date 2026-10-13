@@ -12,11 +12,7 @@
 
     @if (session('importResults'))
         @php($results = collect(session('importResults')))
-        <p class="text-sm text-ink-700 mb-3">
-            {{ $results->where('status', 'created')->count() }} created,
-            {{ $results->where('status', 'skipped')->count() }} skipped,
-            {{ $results->where('status', 'failed')->count() }} failed.
-        </p>
+        <p class="text-sm text-ink-700 mb-3">{{ $results->where('status', 'created')->count() }} created, {{ $results->where('status', 'skipped')->count() }} skipped, {{ $results->where('status', 'failed')->count() }} failed.</p>
 
         <div class="table-wrap">
             <table class="w-full text-sm text-left">

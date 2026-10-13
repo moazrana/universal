@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PaymentSettingsController as AdminPaymentSettingsController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductImageController as AdminProductImageController;
+use App\Http\Controllers\Admin\ProductImportController as AdminProductImportController;
 use App\Http\Controllers\Admin\RedirectController as AdminRedirectController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -89,6 +90,8 @@ Route::middleware(['auth', 'verified', 'role:admin|manager|staff'])
 
         Route::resource('categories', AdminCategoryController::class)->except('show');
         Route::resource('brands', AdminBrandController::class)->except('show');
+        Route::get('products/import', [AdminProductImportController::class, 'create'])->name('products.import');
+        Route::post('products/import', [AdminProductImportController::class, 'store'])->name('products.import.store');
         Route::resource('products', AdminProductController::class)->except('show');
         Route::post('products/{product}/images', [AdminProductImageController::class, 'store'])->name('products.images.store');
         Route::delete('products/{product}/images/{image}', [AdminProductImageController::class, 'destroy'])->name('products.images.destroy');

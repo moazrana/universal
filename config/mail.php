@@ -113,4 +113,17 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | New Order Notifications
+    |--------------------------------------------------------------------------
+    |
+    | Every new order (COD on placement, online once paid) is emailed here so
+    | the shop owner hears about it without checking the admin panel.
+    | Leave ORDER_NOTIFICATION_EMAIL empty to turn the alert off.
+    |
+    */
+
+    'order_notification_address' => env('ORDER_NOTIFICATION_EMAIL', 'muaazmehmood@gmail.com'),
+
 ];

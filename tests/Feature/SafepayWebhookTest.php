@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\NewOrderAdminMail;
 use App\Mail\OrderConfirmationMail;
 use App\Models\Category;
 use App\Models\Order;
@@ -105,7 +106,8 @@ class SafepayWebhookTest extends TestCase
         $this->assertSame('processing', $order->status);
         $this->assertSame(9, $product->fresh()->stock_quantity);
         $this->assertDatabaseHas('payments', ['order_id' => $order->id, 'gateway' => 'safepay', 'status' => 'paid', 'gateway_txn_id' => 'trk_123']);
-        Mail::assertQueued(OrderConfirmationMail::class);
+        Mail::assertSent(OrderConfirmationMail::class);
+        Mail::assertSent(NewOrderAdminMail::class);
     }
 
     public function test_duplicate_webhook_is_idempotent(): void
@@ -127,7 +129,8 @@ class SafepayWebhookTest extends TestCase
         $this->call('POST', route('webhooks.safepay'), [], [], [], $headers, $body)->assertNoContent();
 
         $this->assertSame(9, $product->fresh()->stock_quantity);
-        Mail::assertQueued(OrderConfirmationMail::class, 1);
+        Mail::assertSent(OrderConfirmationMail::class, 1);
+        Mail::assertSent(NewOrderAdminMail::class, 1);
     }
 
     public function test_webhook_with_invalid_signature_is_rejected(): void

@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Mail\NewOrderAdminMail;
 use App\Mail\OrderConfirmationMail;
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -47,7 +49,14 @@ class CheckoutTest extends TestCase
         $this->assertSame(8, $product->fresh()->stock_quantity);
 
         $response->assertRedirect();
-        Mail::assertQueued(OrderConfirmationMail::class);
+        Mail::assertSent(OrderConfirmationMail::class, fn ($mail) => $mail->hasTo('guest@example.com'));
+        Mail::assertSent(NewOrderAdminMail::class, fn ($mail) => $mail->hasTo(config('mail.order_notification_address')));
+
+        $order = Order::firstOrFail();
+        $html = (new NewOrderAdminMail($order))->render();
+        $this->assertStringContainsString($order->order_number, $html);
+        $this->assertStringContainsString('03001234567', $html);
+        $this->assertStringContainsString(route('admin.orders.show', $order), $html);
     }
 
     public function test_cod_checkout_empties_the_cart(): void

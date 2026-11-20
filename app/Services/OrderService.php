@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Mail\NewOrderAdminMail;
 use App\Mail\OrderConfirmationMail;
 use App\Models\Cart;
 use App\Models\Order;
@@ -9,6 +10,7 @@ use App\Models\Payment;
 use App\Services\Payments\PaymentVerificationResult;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
@@ -44,7 +46,7 @@ class OrderService
             'email' => $data['email'],
         ];
 
-        return DB::transaction(function () use ($cart, $data, $isCod, $subtotal, $discount, $shippingCost, $total, $addressSnapshot) {
+        $order = DB::transaction(function () use ($cart, $data, $isCod, $subtotal, $discount, $shippingCost, $total, $addressSnapshot) {
             $order = Order::create([
                 'order_number' => $this->nextOrderNumber(),
                 'user_id' => Auth::id(),
@@ -103,12 +105,14 @@ class OrderService
             $cart->items()->delete();
             $cart->update(['coupon_id' => null]);
 
-            if ($isCod) {
-                Mail::to($data['email'])->queue(new OrderConfirmationMail($order));
-            }
-
             return $order;
         });
+
+        if ($isCod) {
+            $this->sendOrderEmails($order);
+        }
+
+        return $order;
     }
 
     /**
@@ -118,7 +122,7 @@ class OrderService
      */
     public function confirmOnlinePayment(Order $order, Payment $payment, PaymentVerificationResult $result): bool
     {
-        return DB::transaction(function () use ($order, $payment, $result) {
+        $confirmed = DB::transaction(function () use ($order, $payment, $result) {
             $payment = Payment::whereKey($payment->id)->lockForUpdate()->first();
 
             if ($payment->status === 'paid') {
@@ -145,10 +149,40 @@ class OrderService
                 }
             }
 
-            Mail::to($order->billing_address['email'])->queue(new OrderConfirmationMail($order));
-
             return true;
         });
+
+        if ($confirmed) {
+            $this->sendOrderEmails($order->fresh());
+        }
+
+        return $confirmed;
+    }
+
+    /**
+     * Sends the customer confirmation and the shop-owner alert right away,
+     * after the order is committed. A mail failure is logged but never
+     * breaks checkout: the order is already saved and visible in admin.
+     */
+    private function sendOrderEmails(Order $order): void
+    {
+        try {
+            Mail::to($order->billing_address['email'])->send(new OrderConfirmationMail($order));
+        } catch (\Throwable $e) {
+            Log::error('Order confirmation email failed', ['order' => $order->order_number, 'error' => $e->getMessage()]);
+        }
+
+        $adminAddress = config('mail.order_notification_address');
+
+        if (! $adminAddress) {
+            return;
+        }
+
+        try {
+            Mail::to($adminAddress)->send(new NewOrderAdminMail($order));
+        } catch (\Throwable $e) {
+            Log::error('New order admin email failed', ['order' => $order->order_number, 'error' => $e->getMessage()]);
+        }
     }
 
     private function assertStockStillAvailable(Cart $cart): void

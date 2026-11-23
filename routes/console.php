@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 
@@ -21,7 +23,7 @@ Artisan::command('content:remove-msds {--dry-run : Show what would change withou
         }
 
         // Clause form first, e.g. "..., with MSDS provided on request."
-        $text = preg_replace('/,?\s*(?:with\s+)?MSDS(?:\s*\/\s*SDS)?\s+(?:is\s+)?(?:provided|available)(?:\s+on\s+request)?/i', '', $text);
+        $text = preg_replace('/,\s*(?:with\s+)?MSDS(?:\s*\/\s*SDS)?\s+(?:is\s+)?(?:provided|available)(?:\s+on\s+request)?/i', '', $text);
         // Any remaining sentence that mentions MSDS is dropped whole.
         $text = preg_replace('/[^.!?\n]*\bMSDS\b[^.!?\n]*[.!?]?[ \t]*/i', '', $text);
         // Tidy leftover blank lines / double spaces.
@@ -32,8 +34,8 @@ Artisan::command('content:remove-msds {--dry-run : Show what would change withou
     };
 
     $targets = [
-        \App\Models\Product::class => ['short_description', 'description', 'meta_title', 'meta_description'],
-        \App\Models\Category::class => ['description', 'meta_title', 'meta_description'],
+        Product::class => ['short_description', 'description', 'meta_title', 'meta_description'],
+        Category::class => ['description', 'meta_title', 'meta_description'],
     ];
 
     $changed = 0;

@@ -36,7 +36,6 @@ class LlmsTxtController extends Controller
             '- Customers: individual researchers and students, plus universities, hospitals, research institutes, and industrial/QC labs (B2B and B2C, guest checkout available)',
             '- Delivery: nationwide across Pakistan',
             '- Payment methods: Cash on Delivery; online payment (cards, JazzCash, EasyPaisa) where enabled',
-            '- MSDS/SDS provided for chemical products where available',
             '',
             '## Categories',
         ];

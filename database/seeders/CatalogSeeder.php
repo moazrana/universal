@@ -46,7 +46,7 @@ class CatalogSeeder extends Seeder
 
         $labChemicals = Category::create([
             'name' => 'Laboratory Chemicals',
-            'description' => 'AR and HPLC-grade solvents, acids, bases, and reagents, with MSDS provided on request.',
+            'description' => 'AR and HPLC-grade solvents, acids, bases, and reagents.',
             'is_active' => true,
             'sort_order' => 2,
         ]);
@@ -148,7 +148,7 @@ class CatalogSeeder extends Seeder
                 'name' => 'Methanol HPLC Grade 2.5L',
                 'sku' => 'MRK-MEOH-25',
                 'short_description' => 'HPLC-grade methanol, ≥99.9% purity, for chromatography and analytical use.',
-                'description' => "HPLC-grade methanol suitable for chromatography, mass spectrometry, and general analytical laboratory work. Low UV absorbance and minimal particulate content for reliable baseline performance.\n\nMSDS available on request. Genuine Merck product, sourced and stored to specification by Marshal Trading Corporation.",
+                'description' => "HPLC-grade methanol suitable for chromatography, mass spectrometry, and general analytical laboratory work. Low UV absorbance and minimal particulate content for reliable baseline performance.\n\nGenuine Merck product, sourced and stored to specification by Marshal Trading Corporation.",
                 'price' => 8500,
                 'unit' => '2.5 L',
                 'stock_quantity' => 40,

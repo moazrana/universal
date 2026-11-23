@@ -1,6 +1,6 @@
 @php
     $pageTitle = 'Frequently Asked Questions | '.config('app.name');
-    $pageDescription = 'Answers to common questions about chemical purity grades, CAS numbers, choosing an analytical balance, MSDS/SDS, nationwide shipping, and payment methods.';
+    $pageDescription = 'Answers to common questions about chemical purity grades, CAS numbers, choosing an analytical balance, nationwide shipping, and payment methods.';
 
     $jsonLd = [
         '@context' => 'https://schema.org',

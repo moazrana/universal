@@ -54,6 +54,9 @@
                 'id' => $variation->id,
                 'sku' => $variation->sku,
                 'currentPrice' => (string) $variation->currentPrice(),
+                'price' => number_format((float) $variation->price, 2),
+                'salePrice' => number_format((float) $variation->currentPrice(), 2),
+                'onSale' => $variation->isOnSale(),
                 'inStock' => $variation->inStock(),
                 'stockLabel' => str($variation->stock_status)->replace('_', ' ')->ucfirst()->value(),
             ];
@@ -93,8 +96,8 @@
                 @endif
                 <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink-900 mt-1">{{ $product->name }}</h1>
 
-                <p class="text-sm text-ink-500 mt-2">
-                    SKU: {{ $product->sku }}
+                <p class="text-sm text-ink-500 mt-2" @if ($product->has_variations) x-data="{ sku: null }" @variation-selected.window="sku = $event.detail ? $event.detail.sku : null" @endif>
+                    SKU: <span @if ($product->has_variations) x-text="sku ?? @js($product->sku)" @endif>{{ $product->sku }}</span>
                     @if ($product->unit) &middot; {{ $product->unit }} @endif
                 </p>
 
@@ -115,11 +118,25 @@
                         <span class="badge-neutral mt-3 w-fit">{{ str($product->stock_status)->replace('_', ' ')->ucfirst() }}</span>
                     @endif
                 @else
-                    <div class="mt-5 text-3xl font-extrabold text-ink-900">
-                        {{ $product->currency }} {{ number_format((float) $range['min'], 2) }}
-                        @if ($range['min'] !== $range['max'])
-                            &ndash; {{ number_format((float) $range['max'], 2) }}
-                        @endif
+                    {{-- Server-rendered range is the default (no-JS / crawlers); once a
+                         full combination is picked below, the picker broadcasts the
+                         matching variation and this block swaps to its exact price. --}}
+                    <div class="mt-5" x-data="{ variation: null }" @variation-selected.window="variation = $event.detail">
+                        <div x-show="! variation" class="text-3xl font-extrabold text-ink-900">
+                            {{ $product->currency }} {{ number_format((float) $range['min'], 2) }}
+                            @if ($range['min'] !== $range['max'])
+                                &ndash; {{ number_format((float) $range['max'], 2) }}
+                            @endif
+                        </div>
+                        <div x-show="variation" x-cloak class="flex items-center gap-3">
+                            <template x-if="variation && variation.onSale">
+                                <span class="text-ink-400 line-through" x-text="@js($product->currency) + ' ' + variation.price"></span>
+                            </template>
+                            <span class="text-3xl font-extrabold text-ink-900" x-text="variation ? @js($product->currency) + ' ' + variation.salePrice : ''"></span>
+                            <template x-if="variation && variation.onSale">
+                                <span class="badge-brand">On sale</span>
+                            </template>
+                        </div>
                     </div>
                 @endunless
 
@@ -158,7 +175,7 @@
                                 const key = ids.map(Number).sort((a, b) => a - b).join('-');
                                 return this.variationMap[key] ?? null;
                             },
-                        }" class="mt-4">
+                        }" x-effect="$dispatch('variation-selected', variation)" class="mt-4">
                         <div class="space-y-3 mb-4">
                             <template x-for="attribute in attributes" :key="attribute.id">
                                 <div>

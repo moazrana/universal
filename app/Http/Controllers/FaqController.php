@@ -30,10 +30,6 @@ class FaqController extends Controller
                 'answer' => "The key spec is readability — the smallest mass increment the balance displays, commonly 0.1mg (analytical balances), 1mg, or 0.01g (precision/top-loading balances). Analytical balances (0.1mg readability) are used for quantitative chemical analysis, formulation, and QC work where small mass differences matter, and typically require a draft shield and a stable, vibration-free bench. Precision or top-loading balances (1mg–0.01g) suit general lab weighing, teaching labs, and bulk sample prep where that level of resolution isn't needed. Also check the balance's capacity (maximum weighable mass) — a higher-readability balance usually has a lower maximum capacity.",
             ],
             [
-                'question' => 'Do you provide MSDS/SDS for the chemicals you sell?',
-                'answer' => "Yes. Where a Material Safety Data Sheet (MSDS/SDS) is available for a chemical product, it can be downloaded directly from that product's page. If a product page doesn't show a download link, contact us and we'll provide the current MSDS/SDS on request before you order.",
-            ],
-            [
                 'question' => 'Do you ship lab equipment and chemicals nationwide in Pakistan?',
                 'answer' => "Yes, we deliver nationwide across Pakistan, with shipping cost calculated by destination province at checkout. Some chemicals are subject to courier or regulatory shipping restrictions and are flagged as restricted on their product page — these may require additional verification before dispatch. Contact us if you're ordering a restricted item in bulk or need shipment timing for a specific city.",
             ],

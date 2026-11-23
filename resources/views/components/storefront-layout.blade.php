@@ -22,7 +22,7 @@
         <div class="mx-auto max-w-7xl px-4 py-2 flex flex-wrap items-center justify-center sm:justify-between gap-1">
             <p class="flex items-center gap-1.5">
                 <svg class="h-3.5 w-3.5 text-brand-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 0 1 1 1v.09a7.5 7.5 0 0 1 6.91 6.91H17a1 1 0 1 1 0 2h-.09A7.5 7.5 0 0 1 10 17.91V18a1 1 0 1 1-2 0v-.09A7.5 7.5 0 0 1 1.09 11H1a1 1 0 1 1 0-2h.09A7.5 7.5 0 0 1 8 2.09V2a1 1 0 0 1 1-1Z"/></svg>
-                <span>Serving Pakistan's laboratories since 1986 &mdash; genuine products, MSDS on request.</span>
+                <span>Serving Pakistan's laboratories since 1986 &mdash; genuine products, nationwide delivery.</span>
             </p>
             <div class="hidden sm:flex items-center gap-4">
                 <a href="tel:+9204237434321" class="hover:text-white">+92 42 3743 4321</a>
@@ -118,7 +118,7 @@
                     <span class="font-bold text-white">{{ config('app.name') }}</span>
                 </a>
                 <p class="mt-4 text-sm leading-relaxed text-ink-400">
-                    Serving Pakistan's laboratories since 1986 &mdash; genuine products, MSDS provided, nationwide delivery.
+                    Serving Pakistan's laboratories since 1986 &mdash; genuine products, nationwide delivery.
                 </p>
             </div>
 
@@ -135,7 +135,6 @@
                 <h2 class="text-sm font-semibold text-white mb-4">Why MTC</h2>
                 <ul class="space-y-2.5 text-sm">
                     <li class="flex items-center gap-2"><svg class="h-4 w-4 text-sage-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg> Genuine, sourced directly</li>
-                    <li class="flex items-center gap-2"><svg class="h-4 w-4 text-sage-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg> MSDS on request</li>
                     <li class="flex items-center gap-2"><svg class="h-4 w-4 text-sage-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg> Nationwide delivery</li>
                     <li class="flex items-center gap-2"><svg class="h-4 w-4 text-sage-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg> 40 years trusted by labs</li>
                 </ul>

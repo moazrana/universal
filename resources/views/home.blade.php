@@ -14,7 +14,7 @@
                 </h1>
                 <p class="mt-5 text-ink-300 max-w-lg leading-relaxed">
                     Marshal Trading Corporation has served universities, hospitals, research labs, and QC labs across
-                    Pakistan for over 40 years &mdash; genuine products, MSDS provided on request, nationwide delivery.
+                    Pakistan for over 40 years &mdash; genuine products and nationwide delivery.
                 </p>
                 <div class="mt-8 flex flex-wrap items-center gap-3">
                     <a href="{{ route('shop') }}" class="btn-primary">
@@ -41,7 +41,7 @@
             @foreach ([
                 ['icon' => 'M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z', 'value' => '40+', 'label' => 'Years serving Pakistan\'s labs'],
                 ['icon' => 'M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z', 'value' => 'Genuine', 'label' => 'Products, sourced directly'],
-                ['icon' => 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.286Z', 'value' => 'MSDS', 'label' => 'Provided on request'],
+                ['icon' => 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.286Z', 'value' => 'Trusted', 'label' => 'By universities & labs'],
                 ['icon' => 'm8.25 18.75 7.5-7.5 7.5 7.5m-15-6 7.5-7.5 7.5 7.5', 'value' => 'Nationwide', 'label' => 'Delivery across Pakistan'],
             ] as $stat)
                 <div class="card p-5 text-center">
@@ -103,8 +103,7 @@
                 <p class="text-ink-600 leading-relaxed">
                     For over 40 years, Marshal Trading Corporation has supplied laboratory equipment and chemicals to
                     universities, hospitals, research institutions, and QC labs across Pakistan. That longevity means
-                    genuine, correctly stored, correctly documented products &mdash; with MSDS available on request for
-                    every chemical we carry, and nationwide delivery backed by a company institutions have trusted for
+                    genuine, correctly stored, correctly documented products, with nationwide delivery backed by a company institutions have trusted for
                     decades.
                 </p>
             </div>

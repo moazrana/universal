@@ -133,11 +133,6 @@
                         @if ($product->chemical_formula)<p><span class="text-ink-500">Formula:</span> {{ $product->chemical_formula }}</p>@endif
                         @if ($product->purity_grade)<p><span class="text-ink-500">Purity / grade:</span> {{ $product->purity_grade }}</p>@endif
                         @if ($product->hazard_class)<p><span class="text-ink-500">Hazard class:</span> {{ $product->hazard_class }}</p>@endif
-                        @if ($product->msds_file)
-                            <p class="pt-1"><a href="{{ route('product.msds', $product) }}" class="link-brand font-medium">Download MSDS / SDS</a></p>
-                        @else
-                            <p class="pt-1 text-ink-500">MSDS available on request.</p>
-                        @endif
                         @if ($product->is_restricted)
                             <p class="pt-2 !mt-3 text-amber-800 bg-amber-50 ring-1 ring-amber-200 rounded-lg px-3 py-2 flex items-center gap-2">
                                 <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg>
@@ -215,7 +210,7 @@
 
                 <div class="mt-6 text-sm text-ink-500 flex items-center gap-2">
                     <svg class="h-4 w-4 text-sage-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
-                    Genuine products &middot; MSDS provided on request &middot; Nationwide delivery across Pakistan
+                    Genuine products &middot; Nationwide delivery across Pakistan
                 </div>
             </div>
         </div>

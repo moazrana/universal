@@ -43,6 +43,18 @@ class CartVariationTest extends TestCase
         return [$product->fresh(), $variationSmall, $variationLarge];
     }
 
+    public function test_product_page_gives_the_picker_each_variations_price(): void
+    {
+        [$product, , $large] = $this->productWithVariations();
+        $large->update(['sale_price' => 550]);
+
+        $this->get(route('product.show', $product))
+            ->assertOk()
+            ->assertSee('variation-selected', false)
+            ->assertSee('salePrice', false)
+            ->assertSee('onSale', false);
+    }
+
     public function test_a_variation_must_be_chosen_for_a_product_that_has_variations(): void
     {
         [$product] = $this->productWithVariations();

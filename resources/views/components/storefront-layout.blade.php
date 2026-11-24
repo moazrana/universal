@@ -52,7 +52,7 @@
                     <label for="q" class="sr-only">Search products</label>
                     <div class="relative w-full">
                         <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/></svg>
-                        <input type="search" name="q" id="q" value="{{ request('q') }}" placeholder="Search by product, SKU, or CAS number"
+                        <input type="search" name="q" id="q" value="{{ request('q') }}" placeholder="Search by product name or SKU"
                             class="field-input rounded-full pl-9 text-sm">
                     </div>
                 </form>
@@ -91,7 +91,7 @@
                     <label for="q-mobile" class="sr-only">Search products</label>
                     <div class="relative">
                         <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/></svg>
-                        <input type="search" name="q" id="q-mobile" value="{{ request('q') }}" placeholder="Search products, SKU, CAS number"
+                        <input type="search" name="q" id="q-mobile" value="{{ request('q') }}" placeholder="Search products or SKU"
                             class="field-input rounded-full pl-9 text-sm">
                     </div>
                 </form>

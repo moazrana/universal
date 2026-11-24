@@ -140,16 +140,12 @@
                     </div>
                 @endunless
 
-                @if ($product->cas_number || $product->chemical_formula || $product->purity_grade || $product->hazard_class || $product->is_restricted)
+                @if ($product->is_restricted)
                     <div class="mt-6 rounded-2xl bg-ink-50 ring-1 ring-ink-100 p-4 text-sm space-y-1.5">
                         <h2 class="font-semibold text-ink-900 mb-2 flex items-center gap-2">
                             <svg class="h-4 w-4 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.696L5 14.5m14.8.8 1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0 1 12 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"/></svg>
                             Chemical information
                         </h2>
-                        @if ($product->cas_number)<p><span class="text-ink-500">CAS number:</span> {{ $product->cas_number }}</p>@endif
-                        @if ($product->chemical_formula)<p><span class="text-ink-500">Formula:</span> {{ $product->chemical_formula }}</p>@endif
-                        @if ($product->purity_grade)<p><span class="text-ink-500">Purity / grade:</span> {{ $product->purity_grade }}</p>@endif
-                        @if ($product->hazard_class)<p><span class="text-ink-500">Hazard class:</span> {{ $product->hazard_class }}</p>@endif
                         @if ($product->is_restricted)
                             <p class="pt-2 !mt-3 text-amber-800 bg-amber-50 ring-1 ring-amber-200 rounded-lg px-3 py-2 flex items-center gap-2">
                                 <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg>

@@ -17,7 +17,7 @@
         <form action="{{ route('search') }}" method="GET" role="search" class="max-w-md mx-auto mb-10">
             <label for="q" class="sr-only">Search products</label>
             <div class="flex gap-2">
-                <input type="search" name="q" id="q" placeholder="Search by product, SKU, or CAS number" class="field-input">
+                <input type="search" name="q" id="q" placeholder="Search by product name or SKU" class="field-input">
                 <button type="submit" class="btn-primary whitespace-nowrap">Search</button>
             </div>
         </form>

@@ -45,10 +45,6 @@ class UpdateProductRequest extends FormRequest
             'manage_stock' => ['boolean'],
             'unit' => ['nullable', 'string', 'max:255'],
 
-            'cas_number' => ['nullable', 'string', 'max:255'],
-            'chemical_formula' => ['nullable', 'string', 'max:255'],
-            'purity_grade' => ['nullable', 'string', 'max:255'],
-            'hazard_class' => ['nullable', 'string', 'max:255'],
             'is_restricted' => ['boolean'],
             'requires_end_use_declaration' => ['boolean'],
             'msds_file' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],

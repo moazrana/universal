@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PaymentSettingsController as AdminPaymentSettingsController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Admin\ProductImportController as AdminProductImportCont
 use App\Http\Controllers\Admin\RedirectController as AdminRedirectController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LlmsTxtController;
@@ -44,6 +46,7 @@ Route::get('/product/{product:slug}', [ProductController::class, 'show'])->name(
 Route::get('/product/{product:slug}/msds', [ProductController::class, 'msds'])->name('product.msds')->missing($redirectOrMissing);
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/faq', [FaqController::class, 'index'])->name('faq');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,10')->name('contact.store');
 Route::get('/llms.txt', [LlmsTxtController::class, 'index'])->name('llms-txt');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.index');
@@ -100,6 +103,10 @@ Route::middleware(['auth', 'verified', 'role:admin|manager|staff'])
         Route::get('orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
         Route::patch('orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
         Route::get('orders/{order}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
+
+        Route::get('messages', [AdminContactMessageController::class, 'index'])->name('contact-messages.index');
+        Route::get('messages/{contactMessage}', [AdminContactMessageController::class, 'show'])->name('contact-messages.show');
+        Route::delete('messages/{contactMessage}', [AdminContactMessageController::class, 'destroy'])->name('contact-messages.destroy');
 
         Route::get('redirects', [AdminRedirectController::class, 'index'])->name('redirects.index');
         Route::post('redirects', [AdminRedirectController::class, 'store'])->name('redirects.store');

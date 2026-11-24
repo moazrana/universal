@@ -1,4 +1,6 @@
-<x-storefront-layout>
+<x-storefront-layout
+    title="Shop Lab Equipment Online in Pakistan | Marshal Trading Corporation"
+    meta-description="Shop lab equipment, glassware and laboratory chemicals online from Marshal Trading Corporation, Lahore. Supplying Pakistan's labs since 1986 with genuine products and nationwide delivery.">
     {{-- Hero --}}
     <div class="relative overflow-hidden bg-ink-950">
         <div class="absolute inset-0">
@@ -110,8 +112,10 @@
             <div class="rounded-2xl bg-brand-50 ring-1 ring-brand-100 p-6">
                 <p class="font-semibold text-ink-900">Need a quote for a bulk or institutional order?</p>
                 <p class="mt-2 text-sm text-ink-600">Our team can put together pricing for large or recurring lab orders.</p>
-                <a href="mailto:muaazmehmood@gmail.com?subject=Bulk%20order%20quote" class="mt-4 inline-flex btn-primary btn-sm">Email us</a>
+                <a href="#contact" class="mt-4 inline-flex btn-primary btn-sm">Send us a message</a>
             </div>
         </div>
     </div>
+
+    <x-contact-form />
 </x-storefront-layout>

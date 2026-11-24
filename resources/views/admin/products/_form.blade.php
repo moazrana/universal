@@ -274,24 +274,8 @@
     </div>
 </div>
 
-<h2 class="form-section-heading">Chemical &amp; lab details</h2>
+<h2 class="form-section-heading">Safety &amp; compliance</h2>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-    <div>
-        <label class="field-label" for="cas_number">CAS number</label>
-        <input type="text" name="cas_number" id="cas_number" value="{{ old('cas_number', $product->cas_number ?? '') }}" class="field-input">
-    </div>
-    <div>
-        <label class="field-label" for="chemical_formula">Chemical formula</label>
-        <input type="text" name="chemical_formula" id="chemical_formula" value="{{ old('chemical_formula', $product->chemical_formula ?? '') }}" class="field-input">
-    </div>
-    <div>
-        <label class="field-label" for="purity_grade">Purity / grade</label>
-        <input type="text" name="purity_grade" id="purity_grade" value="{{ old('purity_grade', $product->purity_grade ?? '') }}" class="field-input">
-    </div>
-    <div>
-        <label class="field-label" for="hazard_class">Hazard class</label>
-        <input type="text" name="hazard_class" id="hazard_class" value="{{ old('hazard_class', $product->hazard_class ?? '') }}" class="field-input">
-    </div>
     <div>
         <label class="field-label" for="msds_file">MSDS / SDS (PDF)</label>
         <input type="file" name="msds_file" id="msds_file" accept="application/pdf" class="w-full text-sm text-ink-600">

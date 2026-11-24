@@ -71,7 +71,7 @@ class SeoTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('FAQPage', false);
-        $response->assertSee('CAS Registry Number', false);
+        $response->assertSee('What do chemical purity grades', false);
     }
 
     public function test_homepage_includes_localbusiness_json_ld_with_geo_and_logo(): void

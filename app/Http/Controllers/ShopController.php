@@ -46,13 +46,11 @@ class ShopController extends Controller
                     'brands' => Brand::whereHas('products', fn (Builder $q) => $q->whereIn('id', $scopeIds))
                         ->orderBy('name')
                         ->get(),
-                    'purityGrades' => Product::whereIn('id', $scopeIds)->whereNotNull('purity_grade')->distinct()->pluck('purity_grade')->sort()->values(),
-                    'hazardClasses' => Product::whereIn('id', $scopeIds)->whereNotNull('hazard_class')->distinct()->pluck('hazard_class')->sort()->values(),
                 ];
             }
         );
 
-        ['brands' => $brands, 'purityGrades' => $purityGrades, 'hazardClasses' => $hazardClasses] = $facets;
+        ['brands' => $brands] = $facets;
 
         if ($request->filled('brand')) {
             $query->whereIn('brand_id', (array) $request->input('brand'));
@@ -68,14 +66,6 @@ class ShopController extends Controller
 
         if ($request->boolean('in_stock')) {
             $query->where('stock_status', 'in_stock');
-        }
-
-        if ($request->filled('purity_grade')) {
-            $query->where('purity_grade', $request->input('purity_grade'));
-        }
-
-        if ($request->filled('hazard_class')) {
-            $query->where('hazard_class', $request->input('hazard_class'));
         }
 
         match ($request->input('sort')) {
@@ -102,8 +92,6 @@ class ShopController extends Controller
             'category' => $category,
             'categories' => $categories,
             'brands' => $brands,
-            'purityGrades' => $purityGrades,
-            'hazardClasses' => $hazardClasses,
             'breadcrumbs' => $this->breadcrumbs($category),
             'canonical' => $canonical,
         ]);

@@ -81,30 +81,6 @@
                     </label>
                 </div>
 
-                @if ($purityGrades->isNotEmpty())
-                    <div>
-                        <h2 class="field-label">Purity / grade</h2>
-                        <select name="purity_grade" class="field-input">
-                            <option value="">Any</option>
-                            @foreach ($purityGrades as $grade)
-                                <option value="{{ $grade }}" @selected(request('purity_grade') === $grade)>{{ $grade }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                @endif
-
-                @if ($hazardClasses->isNotEmpty())
-                    <div>
-                        <h2 class="field-label">Hazard class</h2>
-                        <select name="hazard_class" class="field-input">
-                            <option value="">Any</option>
-                            @foreach ($hazardClasses as $class)
-                                <option value="{{ $class }}" @selected(request('hazard_class') === $class)>{{ $class }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                @endif
-
                 <input type="hidden" name="sort" value="{{ request('sort') }}">
                 <button type="submit" class="btn-primary w-full">Apply filters</button>
             </form>

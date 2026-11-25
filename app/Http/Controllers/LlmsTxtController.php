@@ -25,7 +25,7 @@ class LlmsTxtController extends Controller
             ->get();
 
         $lines = [
-            '# '.config('app.name'),
+            '# '.config('app.brand'),
             '',
             '> Scientific laboratory equipment and chemicals supplier based in Lahore, Pakistan, serving universities, hospitals, research institutions, and QC/industrial labs since 1986.',
             '',

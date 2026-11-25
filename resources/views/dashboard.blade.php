@@ -1,4 +1,4 @@
-<x-storefront-layout title="My Account | {{ config('app.name') }}" robots="noindex, nofollow">
+<x-storefront-layout title="My Account | {{ config('app.brand') }}" robots="noindex, nofollow">
     <div class="mx-auto max-w-2xl px-4 py-12">
         <span class="section-eyebrow">My account</span>
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink-900 mt-1 mb-2">Welcome, {{ auth()->user()->name }}</h1>

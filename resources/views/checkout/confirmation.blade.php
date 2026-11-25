@@ -1,4 +1,4 @@
-<x-storefront-layout title="Order confirmed | {{ config('app.name') }}" robots="noindex, nofollow">
+<x-storefront-layout title="Order confirmed | {{ config('app.brand') }}" robots="noindex, nofollow">
     <div class="mx-auto max-w-2xl px-4 py-12">
         <div class="flex h-14 w-14 items-center justify-center rounded-full
             @if ($order->payment_status === 'paid') bg-sage-100 text-sage-700

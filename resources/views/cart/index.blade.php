@@ -4,7 +4,7 @@
     $total = $subtotal - $discount + $shippingEstimate;
 @endphp
 
-<x-storefront-layout title="Cart | {{ config('app.name') }}" robots="noindex, follow">
+<x-storefront-layout title="Cart | {{ config('app.brand') }}" robots="noindex, follow">
     <div class="mx-auto max-w-5xl px-4 py-8">
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink-900 mb-6">Your Cart</h1>
 

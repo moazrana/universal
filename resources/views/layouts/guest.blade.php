@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ config('app.brand') }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -19,7 +19,7 @@
             <div>
                 <a href="/" class="flex items-center gap-2.5">
                     <x-mtc-icon class="h-10 w-auto text-brand-700" />
-                    <span class="font-bold text-lg text-ink-900">{{ config('app.name') }}</span>
+                    <span class="font-bold text-lg text-ink-900">{{ config('app.brand') }}</span>
                 </a>
             </div>
 

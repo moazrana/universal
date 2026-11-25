@@ -18,6 +18,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RobotsTxtController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SitemapController;
@@ -47,6 +48,7 @@ Route::get('/product/{product:slug}/msds', [ProductController::class, 'msds'])->
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/faq', [FaqController::class, 'index'])->name('faq');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,10')->name('contact.store');
+Route::get('/robots.txt', [RobotsTxtController::class, 'index'])->name('robots-txt');
 Route::get('/llms.txt', [LlmsTxtController::class, 'index'])->name('llms-txt');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.index');

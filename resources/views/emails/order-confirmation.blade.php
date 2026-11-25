@@ -21,5 +21,5 @@ Shipping: {{ $order->shipping_cost > 0 ? number_format((float) $order->shipping_
 Payment method: {{ $order->payment_method === 'cod' ? 'Cash on Delivery' : $order->payment_method }}
 
 Thanks,<br>
-{{ config('app.name') }}
+{{ config('app.brand') }}
 </x-mail::message>

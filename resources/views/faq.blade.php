@@ -1,5 +1,5 @@
 @php
-    $pageTitle = 'Frequently Asked Questions | '.config('app.name');
+    $pageTitle = 'Frequently Asked Questions | '.config('app.brand');
     $pageDescription = 'Answers to common questions about chemical purity grades, choosing an analytical balance, nationwide shipping, and payment methods.';
 
     $jsonLd = [

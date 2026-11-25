@@ -1,9 +1,11 @@
 @php
     $pageTitle = $category
-        ? ($category->meta_title ?: $category->name.' | '.config('app.name'))
-        : 'Shop All Products | '.config('app.name');
+        ? ($category->meta_title ?: $category->name.' in Pakistan | '.config('app.brand'))
+        : 'Shop Lab Equipment, Glassware & Chemicals | '.config('app.brand');
     $pageDescription = $category
-        ? ($category->meta_description ?: str($category->description ?? '')->limit(155)->value())
+        ? ($category->meta_description
+            ?: str($category->description ?? '')->squish()->limit(155)->value()
+            ?: 'Shop '.$category->name.' online in Pakistan from '.config('app.brand').', Lahore. Genuine lab supplies since 1986 with nationwide delivery.')
         : "Browse Marshal Trading Corporation's full range of laboratory equipment and chemicals.";
 @endphp
 

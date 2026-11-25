@@ -2,7 +2,7 @@
     $subtotalAfterDiscount = $cart->subtotal() - $cart->discount();
 @endphp
 
-<x-storefront-layout title="Checkout | {{ config('app.name') }}" robots="noindex, follow">
+<x-storefront-layout title="Checkout | {{ config('app.brand') }}" robots="noindex, follow">
     <div
         class="mx-auto max-w-5xl px-4 py-8"
         x-data="{

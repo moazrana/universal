@@ -1,5 +1,5 @@
 <x-admin-layout title="Import Products">
-    <p class="text-sm text-ink-500 mb-6">Upload a JSON file with a list of products to create them in one go. Products whose SKU already exists are skipped, never changed. Categories are matched by name; a missing one is created under Laboratory Equipment. When a row has an <code>image_url</code>, the image is downloaded and set as the product's main image.</p>
+    <p class="text-sm text-ink-500 mb-6">Upload a JSON file with a list of products to create them in one go. Products whose SKU already exists are skipped, never changed, except that one with no photo yet gets the row's <code>image_url</code> (so you can add photos by importing the same file again). Categories are matched by name; a missing one is created under Laboratory Equipment. When a row has an <code>image_url</code>, the image is downloaded and set as the product's main image.</p>
 
     <form method="POST" action="{{ route('admin.products.import.store') }}" enctype="multipart/form-data" class="card p-4 mb-6 flex flex-wrap items-end gap-3">
         @csrf

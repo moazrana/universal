@@ -18,6 +18,29 @@ class CatalogTest extends TestCase
         $this->get('/')->assertStatus(200);
     }
 
+    public function test_home_page_shows_up_to_five_categories_including_imported_subcategories(): void
+    {
+        $equipment = Category::factory()->create(['name' => 'Laboratory Equipment', 'parent_id' => null]);
+        Category::factory()->create(['name' => 'Glassware', 'parent_id' => null]);
+
+        foreach (['Lab Chemicals', 'Lab Consumables', 'Physics Apparatus'] as $name) {
+            $sub = Category::factory()->create(['name' => $name, 'parent_id' => $equipment->id]);
+            Product::factory()->for($sub)->create(['is_active' => true]);
+        }
+
+        $empty = Category::factory()->create(['name' => 'Empty Subcategory', 'parent_id' => $equipment->id]);
+        $hidden = Category::factory()->create(['name' => 'Hidden Category', 'parent_id' => null, 'is_active' => false]);
+
+        $response = $this->get('/')->assertOk();
+
+        foreach (['Laboratory Equipment', 'Glassware', 'Lab Chemicals', 'Lab Consumables', 'Physics Apparatus'] as $name) {
+            $response->assertSee($name);
+        }
+        $response->assertDontSee($empty->name);
+        $response->assertDontSee($hidden->name);
+        $this->assertCount(5, $response->viewData('categories'));
+    }
+
     public function test_shop_page_lists_active_products(): void
     {
         $category = Category::factory()->create();

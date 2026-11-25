@@ -66,7 +66,7 @@
                     View all products
                 </a>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                 @foreach ($categories as $category)
                     <a href="{{ route('category.show', $category) }}" class="card group p-5 text-center hover:shadow-warm-lg hover:-translate-y-0.5 transition-all duration-150">
                         <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-brand-600 group-hover:bg-brand-100">

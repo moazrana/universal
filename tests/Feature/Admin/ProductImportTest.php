@@ -121,6 +121,34 @@ class ProductImportTest extends TestCase
         $this->assertDatabaseMissing('products', ['sku' => 'NOPRICE']);
     }
 
+    public function test_existing_product_without_images_gets_the_image_but_is_otherwise_unchanged(): void
+    {
+        Storage::fake('public');
+        Http::fake(['https://93.184.216.34/*' => Http::response($this->pngBytes(), 200, ['Content-Type' => 'image/png'])]);
+
+        $category = Category::create(['name' => 'Laboratory Equipment', 'is_active' => true]);
+        $bare = Product::create(['category_id' => $category->id, 'name' => 'Spatula Steel', 'sku' => 'SPAT-1', 'price' => 110]);
+        $withPhoto = Product::create(['category_id' => $category->id, 'name' => 'Vortex Mixer', 'sku' => 'VTX-1', 'price' => 25000]);
+        $withPhoto->images()->create(['path' => 'products/existing.png', 'alt_text' => 'Vortex', 'is_primary' => true, 'sort_order' => 0]);
+
+        $response = $this->actingAs($this->admin())->post(route('admin.products.import.store'), [
+            'file' => $this->jsonFile([
+                ['category' => 'Laboratory Equipment', 'name' => 'Renamed', 'sku' => 'SPAT-1', 'price' => 999, 'image_url' => 'https://93.184.216.34/spatula.png', 'image_alt' => 'Steel spatula'],
+                ['category' => 'Laboratory Equipment', 'name' => 'Vortex Mixer', 'sku' => 'VTX-1', 'price' => 25000, 'image_url' => 'https://93.184.216.34/vortex.png'],
+            ]),
+        ]);
+
+        $response->assertSessionHas('importResults', fn ($results) => $results[0]['status'] === 'skipped' && $results[0]['image'] === 'added'
+            && $results[1]['status'] === 'skipped' && $results[1]['image'] === 'none');
+
+        $bare->refresh();
+        $this->assertSame('Spatula Steel', $bare->name);
+        $this->assertEquals(110, $bare->price);
+        $this->assertSame('Steel spatula', $bare->images()->firstOrFail()->alt_text);
+        $this->assertSame(1, $withPhoto->images()->count());
+        Http::assertSentCount(1);
+    }
+
     public function test_image_from_a_private_address_is_refused_but_product_is_kept(): void
     {
         Http::fake();

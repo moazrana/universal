@@ -16,7 +16,8 @@ use Throwable;
 /**
  * Bulk-creates products from a JSON array (one object per product), the
  * same fields the admin product form takes. Existing SKUs are skipped, never
- * updated. Optional image_url is downloaded and attached as the primary image.
+ * updated, except that an existing product with no images gets the row's
+ * image_url. Optional image_url is downloaded and attached as the primary image.
  */
 class ProductImportService
 {
@@ -61,9 +62,19 @@ class ProductImportService
 
         $data = $validator->validated();
 
-        if (Product::withTrashed()->where('sku', $data['sku'])->exists()) {
+        $existing = Product::withTrashed()->where('sku', $data['sku'])->first();
+
+        if ($existing) {
             $result['status'] = 'skipped';
+            $result['product_id'] = $existing->id;
             $result['messages'][] = 'A product with this SKU already exists; left unchanged.';
+
+            // The one exception to "never update": an existing product that has
+            // no photo yet gets the row's image, so photos can be back-filled by
+            // re-importing the same file with image_url added.
+            if (filled($data['image_url'] ?? null) && ! $existing->trashed() && ! $existing->images()->exists()) {
+                $this->addImageToResult($result, $existing, $data);
+            }
 
             return $result;
         }
@@ -99,15 +110,20 @@ class ProductImportService
         $result['product_id'] = $product->id;
 
         if (filled($data['image_url'] ?? null)) {
-            $error = $this->attachImage($product, $data['image_url'], $data['image_alt'] ?? $data['name']);
-            $result['image'] = $error === null ? 'added' : 'failed';
-
-            if ($error !== null) {
-                $result['messages'][] = 'Image not added: '.$error;
-            }
+            $this->addImageToResult($result, $product, $data);
         }
 
         return $result;
+    }
+
+    private function addImageToResult(array &$result, Product $product, array $data): void
+    {
+        $error = $this->attachImage($product, $data['image_url'], $data['image_alt'] ?? $data['name']);
+        $result['image'] = $error === null ? 'added' : 'failed';
+
+        if ($error !== null) {
+            $result['messages'][] = 'Image not added: '.$error;
+        }
     }
 
     private function rules(): array

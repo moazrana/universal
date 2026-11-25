@@ -16,6 +16,13 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+    | Public-facing brand name used in page titles, JSON-LD, header/footer and
+    | llms.txt. Kept separate from APP_NAME so a short internal APP_NAME (e.g.
+    | "MTCES") never leaks into Google search results.
+    */
+    'brand' => env('APP_BRAND', 'Marshal Trading Corporation'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------

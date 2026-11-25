@@ -57,6 +57,28 @@ class SeoTest extends TestCase
         $response->assertSee(route('faq'), false);
     }
 
+    public function test_robots_txt_points_sitemap_at_the_current_host(): void
+    {
+        $response = $this->get('/robots.txt');
+
+        $response->assertOk();
+        $response->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
+        $response->assertSee('Disallow: /admin');
+        $response->assertSee('Sitemap: '.route('sitemap.index'));
+        $response->assertDontSee('marshaltrading.test');
+    }
+
+    public function test_page_titles_use_the_public_brand_not_app_name(): void
+    {
+        config(['app.name' => 'MTCES']);
+
+        $response = $this->get('/shop');
+
+        $response->assertOk();
+        $response->assertSee('| Marshal Trading Corporation</title>', false);
+        $response->assertDontSee('MTCES');
+    }
+
     public function test_llms_txt_is_reachable_and_mentions_the_business(): void
     {
         $response = $this->get('/llms.txt');

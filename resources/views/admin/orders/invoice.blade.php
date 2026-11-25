@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Invoice {{ $order->order_number }} &middot; {{ config('app.name') }}</title>
+    <title>Invoice {{ $order->order_number }} &middot; {{ config('app.brand') }}</title>
     <meta name="robots" content="noindex, nofollow">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -11,7 +11,7 @@
         <div class="flex items-center gap-2">
             <x-mtc-icon class="h-10 w-auto text-brand-700" />
             <div>
-                <p class="font-semibold">{{ config('app.name') }}</p>
+                <p class="font-semibold">{{ config('app.brand') }}</p>
                 <p class="text-gray-500">Lahore, Pakistan</p>
             </div>
         </div>

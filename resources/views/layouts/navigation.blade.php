@@ -7,7 +7,7 @@
                 <div class="shrink-0 flex items-center gap-2">
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
                         <x-mtc-icon class="h-8 w-auto text-brand-700" />
-                        <span class="hidden sm:inline font-bold text-ink-900">{{ config('app.name') }}</span>
+                        <span class="hidden sm:inline font-bold text-ink-900">{{ config('app.brand') }}</span>
                     </a>
                 </div>
 

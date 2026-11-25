@@ -1,6 +1,8 @@
 @php
-    $pageTitle = $product->meta_title ?: $product->name.' | '.config('app.name');
-    $pageDescription = $product->meta_description ?: str($product->short_description ?? $product->description ?? '')->limit(155)->value();
+    $pageTitle = $product->meta_title ?: $product->name.' Price in Pakistan | '.config('app.brand');
+    $pageDescription = $product->meta_description
+        ?: str($product->short_description ?: $product->description ?: '')->squish()->limit(155)->value()
+        ?: 'Buy '.$product->name.' online in Pakistan from '.config('app.brand').', Lahore. Genuine lab supplies since 1986 with nationwide delivery.';
     $price = $product->currentPrice();
     $range = $product->priceRange();
 

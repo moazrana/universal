@@ -4,8 +4,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? config('app.name') }}</title>
-    <meta name="description" content="{{ $metaDescription ?? "Marshal Trading Corporation — scientific laboratory equipment and chemicals supplier in Lahore, Pakistan, serving institutional and trade customers for over 40 years." }}">
+    <title>{{ $title ?? config('app.brand') }}</title>
+    <meta name="description" content="{{ $metaDescription ?: "Marshal Trading Corporation — scientific laboratory equipment and chemicals supplier in Lahore, Pakistan, serving institutional and trade customers for over 40 years." }}">
     <meta name="robots" content="{{ $robots }}">
     <link rel="canonical" href="{{ $canonical ?? url()->current() }}">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
@@ -43,7 +43,7 @@
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0">
                     <x-mtc-icon class="h-9 w-auto text-brand-700" />
                     <span class="leading-tight">
-                        <span class="block font-bold text-ink-900 tracking-tight">{{ config('app.name') }}</span>
+                        <span class="block font-bold text-ink-900 tracking-tight">{{ config('app.brand') }}</span>
                         <span class="hidden sm:block text-[11px] font-medium text-ink-500">Lab equipment &amp; chemicals &middot; est. 1986</span>
                     </span>
                 </a>
@@ -115,7 +115,7 @@
             <div>
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5">
                     <x-mtc-icon class="h-8 w-auto text-brand-400" />
-                    <span class="font-bold text-white">{{ config('app.name') }}</span>
+                    <span class="font-bold text-white">{{ config('app.brand') }}</span>
                 </a>
                 <p class="mt-4 text-sm leading-relaxed text-ink-400">
                     Serving Pakistan's laboratories since 1986 &mdash; genuine products, nationwide delivery.
@@ -153,7 +153,7 @@
 
         <div class="border-t border-white/10">
             <div class="mx-auto max-w-7xl px-4 py-5 text-xs text-ink-500 flex flex-wrap items-center justify-between gap-2">
-                <p>&copy; {{ now()->year }} {{ config('app.name') }}. All rights reserved.</p>
+                <p>&copy; {{ now()->year }} {{ config('app.brand') }}. All rights reserved.</p>
                 <p>Lahore, Pakistan &middot; est. 1986</p>
             </div>
         </div>
@@ -163,7 +163,7 @@
         $orgJsonLd = [
             '@context' => 'https://schema.org',
             '@type' => 'LocalBusiness',
-            'name' => config('app.name'),
+            'name' => config('app.brand'),
             'foundingDate' => '1986',
             'address' => [
                 '@type' => 'PostalAddress',
@@ -195,7 +195,7 @@
         $websiteJsonLd = [
             '@context' => 'https://schema.org',
             '@type' => 'WebSite',
-            'name' => config('app.name'),
+            'name' => config('app.brand'),
             'url' => route('home'),
             'potentialAction' => [
                 '@type' => 'SearchAction',

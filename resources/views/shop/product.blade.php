@@ -6,13 +6,16 @@
     $price = $product->currentPrice();
     $range = $product->priceRange();
 
+    $productUrl = route('product.show', $product);
+
     $jsonLd = [
         '@context' => 'https://schema.org',
         '@type' => 'Product',
+        '@id' => $productUrl.'#product',
         'name' => $product->name,
+        'url' => $productUrl,
         'sku' => $product->sku,
-        'description' => $product->short_description ?: str($product->description ?? '')->limit(300)->value(),
-        'image' => $product->images->map(fn ($img) => asset('storage/'.$img->path))->all(),
+        'description' => $product->short_description ?: str($product->description ?? '')->squish()->limit(300)->value() ?: $product->name,
         'offers' => [
             '@type' => 'Offer',
             'priceCurrency' => $product->currency,
@@ -20,13 +23,35 @@
             'availability' => $product->stock_status === 'in_stock'
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/OutOfStock',
-            'url' => route('product.show', $product),
-        ],
+            'url' => $productUrl,
+        ] + \App\Support\StructuredData::offerExtras((float) $price),
     ];
+
+    if ($product->images->isNotEmpty()) {
+        $jsonLd['image'] = $product->images->map(fn ($img) => asset('storage/'.$img->path))->all();
+    }
+
+    if ($product->category) {
+        $jsonLd['category'] = $product->category->name;
+    }
 
     if ($product->brand) {
         $jsonLd['brand'] = ['@type' => 'Brand', 'name' => $product->brand->name];
     }
+
+    // Spec rows as PropertyValue pairs: machine-readable facts (capacity,
+    // material, range...) that search and AI answer engines can quote.
+    if (! empty($product->specifications)) {
+        $jsonLd['additionalProperty'] = collect($product->specifications)
+            ->filter(fn ($value, $key) => filled($key) && filled($value) && is_scalar($value))
+            ->map(fn ($value, $key) => ['@type' => 'PropertyValue', 'name' => (string) $key, 'value' => (string) $value])
+            ->values()
+            ->all();
+    }
+
+    $whatsAppOrderUrl = \App\Support\StructuredData::whatsAppUrl(
+        'Assalam o Alaikum, I want to order: '.$product->name.' (SKU '.$product->sku.'). '.$productUrl
+    );
 
     if ($product->has_variations) {
         // One Offer per active variation — valid schema.org (offers accepts
@@ -40,8 +65,8 @@
             'availability' => $variation->inStock()
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/OutOfStock',
-            'url' => route('product.show', $product),
-        ])->values()->all();
+            'url' => $productUrl,
+        ] + \App\Support\StructuredData::offerExtras((float) $variation->currentPrice()))->values()->all();
 
         $variationAttributes = $product->productAttributes->map(fn ($attribute) => [
             'id' => $attribute->id,
@@ -237,6 +262,24 @@
                         <a rel="nofollow" href="{{ route('home', ['subject' => 'Quote request: '.$product->name.' ('.$product->sku.')']) }}#contact"
                             class="text-sm font-semibold link-brand">Request a quote</a>
                     </form>
+                @endif
+
+                <a href="{{ $whatsAppOrderUrl }}" target="_blank" rel="noopener nofollow"
+                    class="mt-4 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1ebe5b] transition-colors">
+                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.9-4.44 9.9-9.9S17.5 2 12.04 2Z"/></svg>
+                    Order or ask on WhatsApp
+                </a>
+
+                <ul class="mt-6 text-sm text-ink-600 space-y-1.5">
+                    <li>Cash on Delivery across Pakistan &middot; dispatch in 1&ndash;3 working days</li>
+                    <li>Free delivery on orders over PKR {{ number_format((float) config('shipping.free_shipping_threshold')) }} &middot; <a href="{{ route('policies.delivery') }}" class="link-brand">delivery rates</a></li>
+                    <li>Institutional / bulk order? Send your full list for one quotation.</li>
+                </ul>
+
+                @if ($product->category)
+                    <p class="mt-4 text-sm">
+                        <a href="{{ route('category.show', $product->category) }}" class="link-brand font-semibold">See all {{ $product->category->name }} &rarr;</a>
+                    </p>
                 @endif
 
                 <div class="mt-6 text-sm text-ink-500 flex items-center gap-2">

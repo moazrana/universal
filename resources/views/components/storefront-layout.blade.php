@@ -46,7 +46,7 @@
                 <span>Serving Pakistan's laboratories since 1986 &mdash; genuine products, nationwide delivery.</span>
             </p>
             <div class="hidden sm:flex items-center gap-4">
-                <a href="tel:+9204237434321" class="hover:text-white">+92 42 3743 4321</a>
+                <a href="tel:+924237434321" class="hover:text-white">+92 42 3743 4321</a>
                 <a href="https://wa.me/923314815098" target="_blank" rel="noopener" class="flex items-center gap-1 hover:text-white">
                     <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.9-4.44 9.9-9.9S17.5 2 12.04 2Zm5.8 14.16c-.24.68-1.4 1.3-1.93 1.36-.5.06-1.13.08-1.83-.12-.42-.12-.96-.31-1.65-.6-2.9-1.25-4.79-4.17-4.94-4.36-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.6.83 2.06.9 2.21.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.18-.31.4-.44.53-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.02 1.12.99 2.06 1.3 2.36 1.45.3.15.47.12.65-.08.18-.2.76-.88.96-1.19.2-.3.4-.25.68-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.13.07.75-.17 1.43Z"/></svg>
                     WhatsApp: 0331 4815098
@@ -146,6 +146,9 @@
             <div>
                 <h2 class="text-sm font-semibold text-white mb-4">Shop</h2>
                 <ul class="space-y-2.5 text-sm">
+                    @foreach ($footerCategories as $footerCategory)
+                        <li><a href="{{ route('category.show', $footerCategory) }}" class="hover:text-white">{{ $footerCategory->name }}</a></li>
+                    @endforeach
                     <li><a href="{{ route('shop') }}" class="hover:text-white">All products</a></li>
                     <li><a href="{{ route('faq') }}" class="hover:text-white">FAQ</a></li>
                     <li><a href="{{ route('cart.index') }}" class="hover:text-white">Your cart</a></li>
@@ -164,8 +167,17 @@
             <div>
                 <h2 class="text-sm font-semibold text-white mb-4">Contact</h2>
                 <address class="not-italic text-sm space-y-2.5">
-                    <p class="flex items-center gap-2"><svg class="h-4 w-4 text-ink-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg> Lahore, Pakistan</p>
-                    <p class="flex items-center gap-2"><svg class="h-4 w-4 text-ink-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h1.5a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106a2.25 2.25 0 0 0-2.288.58l-.723.723a11.25 11.25 0 0 1-5.694-5.694l.723-.723a2.25 2.25 0 0 0 .58-2.288L6.963 3.852a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 5.25v1.5Z"/></svg> <a href="tel:+9204237434321" class="hover:text-white">+92 42 3743 4321</a></p>
+                    <p class="flex items-center gap-2"><svg class="h-4 w-4 text-ink-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
+                        @if (config('business.map_url'))
+                            <a href="{{ config('business.map_url') }}" target="_blank" rel="noopener" class="hover:text-white">{{ \App\Support\StructuredData::addressLine() }}</a>
+                        @else
+                            <span>{{ \App\Support\StructuredData::addressLine() }}</span>
+                        @endif
+                    </p>
+                    @if ($footerHours = \App\Support\StructuredData::openingHoursLine())
+                        <p class="flex items-center gap-2"><svg class="h-4 w-4 text-ink-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg> {{ $footerHours }}</p>
+                    @endif
+                    <p class="flex items-center gap-2"><svg class="h-4 w-4 text-ink-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h1.5a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106a2.25 2.25 0 0 0-2.288.58l-.723.723a11.25 11.25 0 0 1-5.694-5.694l.723-.723a2.25 2.25 0 0 0 .58-2.288L6.963 3.852a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 5.25v1.5Z"/></svg> <a href="tel:+924237434321" class="hover:text-white">+92 42 3743 4321</a></p>
                     <p class="flex items-center gap-2"><svg class="h-4 w-4 text-ink-500 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.9-4.44 9.9-9.9S17.5 2 12.04 2Zm5.8 14.16c-.24.68-1.4 1.3-1.93 1.36-.5.06-1.13.08-1.83-.12-.42-.12-.96-.31-1.65-.6-2.9-1.25-4.79-4.17-4.94-4.36-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.6.83 2.06.9 2.21.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.18-.31.4-.44.53-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.02 1.12.99 2.06 1.3 2.36 1.45.3.15.47.12.65-.08.18-.2.76-.88.96-1.19.2-.3.4-.25.68-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.13.07.75-.17 1.43Z"/></svg> <a href="https://wa.me/923314815098" target="_blank" rel="noopener" class="hover:text-white">WhatsApp: 0331 4815098</a></p>
                     <p class="flex items-center gap-2"><svg class="h-4 w-4 text-ink-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/></svg> <a href="mailto:sales@mtradeco.com" class="hover:text-white">sales@mtradeco.com</a></p>
                 </address>
@@ -185,37 +197,7 @@
     </footer>
 
     @php
-        $orgJsonLd = [
-            '@context' => 'https://schema.org',
-            '@type' => 'LocalBusiness',
-            'name' => config('app.brand'),
-            'foundingDate' => '1986',
-            'address' => [
-                '@type' => 'PostalAddress',
-                'addressLocality' => 'Lahore',
-                'addressCountry' => 'PK',
-            ],
-            // City-centre approximation, not the actual shop address — replace
-            // with real coordinates alongside the other placeholder NAP fields.
-            'geo' => [
-                '@type' => 'GeoCoordinates',
-                'latitude' => 31.5497,
-                'longitude' => 74.3436,
-            ],
-            'openingHoursSpecification' => [
-                '@type' => 'OpeningHoursSpecification',
-                'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-                'opens' => '09:00',
-                'closes' => '18:00',
-            ],
-            'telephone' => '+9204237434321',
-            'email' => 'sales@mtradeco.com',
-            'url' => route('home'),
-            'logo' => asset('images/logo-full.svg'),
-            'image' => asset('images/logo-full.svg'),
-            // No live social profiles yet — add a sameAs array of real URLs
-            // once they exist rather than filling in placeholders.
-        ];
+        $orgJsonLd = \App\Support\StructuredData::localBusiness();
 
         $websiteJsonLd = [
             '@context' => 'https://schema.org',
@@ -229,6 +211,14 @@
             ],
         ];
     @endphp
+    <a href="{{ \App\Support\StructuredData::whatsAppUrl('Assalam o Alaikum, I found you on mtradeco.com and want to ask about: ') }}"
+        target="_blank" rel="noopener"
+        class="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-[#1ebe5b] transition-colors"
+        aria-label="Chat with us on WhatsApp">
+        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.9-4.44 9.9-9.9S17.5 2 12.04 2Zm5.8 14.16c-.24.68-1.4 1.3-1.93 1.36-.5.06-1.13.08-1.83-.12-.42-.12-.96-.31-1.65-.6-2.9-1.25-4.79-4.17-4.94-4.36-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.6.83 2.06.9 2.21.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.18-.31.4-.44.53-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.02 1.12.99 2.06 1.3 2.36 1.45.3.15.47.12.65-.08.18-.2.76-.88.96-1.19.2-.3.4-.25.68-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.13.07.75-.17 1.43Z"/></svg>
+        <span class="hidden sm:inline">Order on WhatsApp</span>
+    </a>
+
     <script type="application/ld+json">{!! json_encode($orgJsonLd, JSON_UNESCAPED_SLASHES) !!}</script>
     <script type="application/ld+json">{!! json_encode($websiteJsonLd, JSON_UNESCAPED_SLASHES) !!}</script>
 </body>

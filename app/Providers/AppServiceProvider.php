@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\Category;
+use App\Services\Cache\TagCache;
 use App\Services\CartService;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -29,6 +31,22 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('components.storefront-layout', function ($view) {
             $view->with('cartItemCount', app(CartService::class)->itemCount());
+
+            // Sitewide links to the top-level categories (footer): every page
+            // passes link equity to the category hubs, and crawlers reach them
+            // in one hop from anywhere.
+            $view->with('footerCategories', TagCache::remember(
+                ['categories'],
+                'layout.footer-categories',
+                3600,
+                fn () => Category::query()
+                    ->whereNull('parent_id')
+                    ->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('name')
+                    ->limit(8)
+                    ->get(['id', 'name', 'slug'])
+            ));
         });
     }
 

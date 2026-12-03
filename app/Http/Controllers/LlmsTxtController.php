@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Support\StructuredData;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 
@@ -35,10 +36,14 @@ class LlmsTxtController extends Controller
             '',
             '## Facts',
             '- Founded: 1986',
-            '- Location: Lahore, Pakistan',
+            '- Location: '.StructuredData::addressLine(),
+            ...(StructuredData::openingHoursLine() ? ['- Opening hours: '.StructuredData::openingHoursLine().' (Pakistan time)'] : []),
+            ...(config('business.map_url') ? ['- Map: '.config('business.map_url')] : []),
             '- Contact: sales@mtradeco.com, +92 42 3743 4321 (landline), WhatsApp +92 331 4815098',
             '- Customers: individual researchers and students, plus universities, hospitals, research institutes, and industrial/QC labs (B2B and B2C, guest checkout available)',
-            '- Delivery: nationwide across Pakistan',
+            '- Delivery: nationwide across Pakistan; dispatch in 1-3 working days, delivery in 2-5 working days; free delivery on orders over PKR '.number_format((float) config('shipping.free_shipping_threshold')),
+            '- Returns: unopened items within 14 days; damaged or wrong items reported within 48 hours with photo/video proof are replaced or refunded',
+            '- Quotations: institutions can send a full item list on WhatsApp or email for a single quotation',
             '- Payment methods: Cash on Delivery on every order; online payment via Safepay where enabled',
             '',
             '## Categories',
@@ -59,6 +64,8 @@ class LlmsTxtController extends Controller
         $lines[] = '## Key pages';
         $lines[] = '- [Shop all products]('.route('shop').')';
         $lines[] = '- [Frequently asked questions]('.route('faq').')';
+        $lines[] = '- [Delivery & shipping policy]('.route('policies.delivery').')';
+        $lines[] = '- [Returns & refunds policy]('.route('policies.returns').')';
         $lines[] = '- [XML sitemap]('.route('sitemap.index').')';
 
         return implode("\n", $lines)."\n";

@@ -21,6 +21,10 @@ class LlmsTxtController extends Controller
             ->whereNull('parent_id')
             ->where('is_active', true)
             ->withCount(['products' => fn ($query) => $query->where('is_active', true)])
+            ->with(['children' => fn ($query) => $query
+                ->where('is_active', true)
+                ->withCount(['products' => fn ($query) => $query->where('is_active', true)])
+                ->orderBy('sort_order')])
             ->orderBy('sort_order')
             ->get();
 
@@ -35,13 +39,20 @@ class LlmsTxtController extends Controller
             '- Contact: sales@mtradeco.com, +92 42 3743 4321 (landline), WhatsApp +92 331 4815098',
             '- Customers: individual researchers and students, plus universities, hospitals, research institutes, and industrial/QC labs (B2B and B2C, guest checkout available)',
             '- Delivery: nationwide across Pakistan',
-            '- Payment methods: Cash on Delivery; online payment (cards, JazzCash, EasyPaisa) where enabled',
+            '- Payment methods: Cash on Delivery on every order; online payment via Safepay where enabled',
             '',
             '## Categories',
         ];
 
         foreach ($categories as $category) {
-            $lines[] = "- [{$category->name}](".route('category.show', $category).") — {$category->products_count} products";
+            // The category page lists its own products plus its subcategories' products,
+            // so the count here has to include them too or it badly undercounts.
+            $total = $category->products_count + $category->children->sum('products_count');
+            $lines[] = "- [{$category->name}](".route('category.show', $category).") — {$total} products";
+
+            foreach ($category->children as $child) {
+                $lines[] = "  - [{$child->name}](".route('category.show', $child).") — {$child->products_count} products";
+            }
         }
 
         $lines[] = '';

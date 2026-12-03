@@ -27,6 +27,11 @@
 
             @if ($category?->description)
                 <p class="text-ink-600 max-w-3xl mt-2">{{ $category->description }}</p>
+            @elseif ($category)
+                <p class="text-ink-600 max-w-3xl mt-2">
+                    Buy {{ str($category->name)->lower() }} online from {{ config('app.brand') }}, Lahore &mdash; {{ $products->total() }} {{ str('product')->plural($products->total()) }} with prices in PKR,
+                    Cash on Delivery and delivery anywhere in Pakistan. Supplying school, university, hospital and industrial labs since {{ config('business.founded') }}.
+                </p>
             @endif
 
             @if (! $category)
@@ -142,4 +147,45 @@
             </div>
         </div>
     </div>
+
+    @if ($category)
+        <section class="mx-auto max-w-7xl px-4 pb-4" aria-labelledby="buying-guide">
+            <div class="card p-6 max-w-3xl">
+                <h2 id="buying-guide" class="text-lg font-bold text-ink-900">Ordering {{ $category->name }} from {{ config('app.brand') }}</h2>
+                <ul class="mt-3 space-y-2 text-sm text-ink-600 list-disc pl-5">
+                    <li>Prices are in PKR, and Cash on Delivery is available on every order.</li>
+                    <li>Orders are dispatched in 1&ndash;3 working days and delivered in 2&ndash;5 working days anywhere in Pakistan. Delivery is free on orders over PKR {{ number_format((float) config('shipping.free_shipping_threshold')) }} (<a href="{{ route('policies.delivery') }}" class="link-brand">delivery rates</a>).</li>
+                    <li>Buying for a school, university, hospital or company lab? Send your full item list on
+                        <a href="{{ \App\Support\StructuredData::whatsAppUrl('Assalam o Alaikum, I need a quotation for '.$category->name.': ') }}" target="_blank" rel="noopener" class="link-brand">WhatsApp</a>
+                        or to <a href="mailto:{{ config('business.email') }}" class="link-brand">{{ config('business.email') }}</a> for one quotation.</li>
+                    <li>Can't find an item? We source most laboratory equipment, glassware and chemicals on request.</li>
+                </ul>
+            </div>
+        </section>
+    @endif
+
+    @php
+        $collectionJsonLd = [
+            '@context' => 'https://schema.org',
+            '@type' => 'CollectionPage',
+            'name' => $category->name ?? 'Shop All Products',
+            'url' => $canonical,
+            'isPartOf' => ['@type' => 'WebSite', 'url' => route('home')],
+            'mainEntity' => [
+                '@type' => 'ItemList',
+                'numberOfItems' => $products->total(),
+                'itemListElement' => $products->getCollection()->values()->map(fn ($item, $i) => [
+                    '@type' => 'ListItem',
+                    'position' => ($products->firstItem() ?? 1) + $i,
+                    'url' => route('product.show', $item),
+                    'name' => $item->name,
+                ])->all(),
+            ],
+        ];
+
+        if ($category?->description) {
+            $collectionJsonLd['description'] = str($category->description)->squish()->limit(300)->value();
+        }
+    @endphp
+    <script type="application/ld+json">{!! json_encode($collectionJsonLd, JSON_UNESCAPED_SLASHES) !!}</script>
 </x-storefront-layout>

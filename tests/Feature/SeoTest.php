@@ -112,14 +112,43 @@ class SeoTest extends TestCase
         $response->assertSee('What do chemical purity grades', false);
     }
 
-    public function test_homepage_includes_localbusiness_json_ld_with_geo_and_logo(): void
+    public function test_homepage_store_json_ld_leaves_out_unconfirmed_location_facts(): void
     {
+        config(['business.latitude' => null, 'business.longitude' => null, 'business.hours.days' => []]);
+
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('LocalBusiness', false);
+        $response->assertSee('"@type":"Store"', false);
+        $response->assertSee('"telephone":"+924237434321"', false);
+        $response->assertDontSee('GeoCoordinates', false);
+        $response->assertDontSee('OpeningHoursSpecification', false);
+    }
+
+    public function test_homepage_store_json_ld_includes_configured_address_hours_and_map(): void
+    {
+        config([
+            'business.address.street' => '12 Test Road',
+            'business.latitude' => '31.57',
+            'business.longitude' => '74.31',
+            'business.map_url' => 'https://maps.app.goo.gl/example',
+            'business.hours.days' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+            'business.hours.opens' => '09:30',
+            'business.hours.closes' => '19:00',
+            'business.same_as' => ['https://www.facebook.com/example'],
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('"streetAddress":"12 Test Road"', false);
         $response->assertSee('GeoCoordinates', false);
+        $response->assertSee('"hasMap":"https://maps.app.goo.gl/example"', false);
         $response->assertSee('OpeningHoursSpecification', false);
+        $response->assertSee('"sameAs":["https://www.facebook.com/example"]', false);
+        // Footer shows the same facts to visitors.
+        $response->assertSee('12 Test Road, Lahore');
+        $response->assertSee('Mon–Sat, 09:30–19:00');
     }
 
     public function test_shop_canonical_ignores_filter_and_sort_params(): void

@@ -193,13 +193,13 @@ class PolicyPages
                 [
                     'heading' => 'Damaged, faulty, wrong or missing items',
                     'paragraphs' => [
-                        'Please check your parcel when it arrives. If an item is broken, faulty, not what you ordered, or missing, tell us within 48 hours of delivery with your order number and photos of the item and packaging. We will replace it or refund it, and cover the return shipping.',
+                        'Please check your parcel when it arrives. If an item is broken, faulty, not what you ordered, or missing, tell us within 48 hours of delivery with your order number and photo or video proof of the item and its packaging. Reports made after 48 hours, or without photo or video proof, cannot be accepted. Once your report is confirmed, we will replace or refund the item and cover the return shipping.',
                     ],
                 ],
                 [
                     'heading' => 'Changed your mind',
                     'paragraphs' => [
-                        'Unused equipment and unopened items in their original, undamaged packaging can be returned within 7 days of delivery. Contact us first to arrange the return. In this case the return shipping is paid by you, and the original delivery charge is not refunded.',
+                        'Unused equipment and unopened items in their original, undamaged packaging can be returned within 14 days of delivery. Contact us first to arrange the return. In this case the return shipping is paid by you, and the original delivery charge is not refunded.',
                     ],
                 ],
                 [
@@ -216,7 +216,7 @@ class PolicyPages
                 [
                     'heading' => 'Refunds',
                     'paragraphs' => [
-                        'Once we receive and check a returned item, we refund within 7 working days. Online payments are refunded to the original payment method; Cash on Delivery orders are refunded by bank transfer or mobile wallet to an account you provide.',
+                        'Once we receive and check a returned item, we refund within 14 days. Online payments are refunded to the original payment method; Cash on Delivery orders are refunded by bank transfer or mobile wallet to an account you provide.',
                     ],
                 ],
                 [
@@ -276,7 +276,7 @@ class PolicyPages
                 [
                     'heading' => 'Packing and checking your parcel',
                     'paragraphs' => [
-                        'Glassware and instruments are packed to travel safely. Please check your parcel on arrival, and report any damage within 48 hours as described in our Returns & Refunds policy.',
+                        'Glassware and instruments are packed to travel safely. Please check your parcel on arrival, and report any damage within 48 hours, with photo or video proof, as described in our Returns & Refunds policy.',
                     ],
                 ],
                 [

@@ -66,7 +66,23 @@
     }
 @endphp
 
-<x-storefront-layout :title="$pageTitle" :meta-description="$pageDescription" :canonical="$product->canonical_url">
+@php
+    $shareImage = $product->images->first();
+@endphp
+
+@push('head')
+    <meta property="product:price:amount" content="{{ number_format((float) $price, 2, '.', '') }}">
+    <meta property="product:price:currency" content="PKR">
+@endpush
+
+<x-storefront-layout
+    :title="$pageTitle"
+    :meta-description="$pageDescription"
+    :canonical="$product->canonical_url"
+    og-type="product"
+    :og-image="$shareImage?->url()"
+    :og-image-alt="$shareImage?->alt_text ?: $product->name"
+>
     <div class="mx-auto max-w-7xl px-4 py-8">
         <x-breadcrumbs :trail="$breadcrumbs" />
 

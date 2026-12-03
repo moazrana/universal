@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\PolicyPages;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Support\Facades\Cache;
 use Spatie\Sitemap\Sitemap;
@@ -75,7 +76,10 @@ class SitemapController extends Controller
             return Sitemap::create()
                 ->add(Url::create(route('home'))->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)->setPriority(1.0))
                 ->add(Url::create(route('shop'))->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)->setPriority(0.9))
-                ->add(Url::create(route('faq'))->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY)->setPriority(0.5));
+                ->add(Url::create(route('faq'))->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY)->setPriority(0.5))
+                ->add(collect(PolicyPages::links())->keys()->map(
+                    fn (string $name) => Url::create(route($name))->setChangeFrequency(Url::CHANGE_FREQUENCY_YEARLY)->setPriority(0.3)
+                )->all());
         });
     }
 }

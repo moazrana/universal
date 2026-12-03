@@ -58,6 +58,16 @@ class PolicyPagesTest extends TestCase
         $response->assertSee('Anywhere else in Pakistan: PKR 550');
     }
 
+    public function test_returns_policy_states_agreed_terms(): void
+    {
+        $response = $this->get('/returns-policy');
+
+        $response->assertSee('within 48 hours of delivery');
+        $response->assertSee('photo or video proof');
+        $response->assertSee('returned within 14 days of delivery');
+        $response->assertSee('we refund within 14 days');
+    }
+
     public function test_pages_sitemap_includes_policy_pages(): void
     {
         $response = $this->get('/sitemap-pages.xml');

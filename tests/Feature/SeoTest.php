@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class SeoTest extends TestCase
@@ -85,6 +86,21 @@ class SeoTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Marshal Trading Corporation');
+    }
+
+    public function test_llms_txt_counts_include_subcategory_products_and_list_subcategories(): void
+    {
+        $parent = Category::factory()->create(['name' => 'Lab Gear', 'is_active' => true]);
+        $child = Category::factory()->create(['name' => 'Lab Balances', 'parent_id' => $parent->id, 'is_active' => true]);
+        Product::factory()->count(2)->create(['category_id' => $parent->id, 'is_active' => true]);
+        Product::factory()->count(3)->create(['category_id' => $child->id, 'is_active' => true]);
+        Cache::forget('llms.txt');
+
+        $response = $this->get('/llms.txt');
+
+        $response->assertOk();
+        $response->assertSee('Lab Gear]('.route('category.show', $parent).') — 5 products', false);
+        $response->assertSee('Lab Balances]('.route('category.show', $child).') — 3 products', false);
     }
 
     public function test_faq_page_renders_with_faqpage_json_ld(): void

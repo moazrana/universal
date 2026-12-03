@@ -1,4 +1,4 @@
-@props(['title' => null, 'metaDescription' => null, 'canonical' => null, 'robots' => 'index, follow'])
+@props(['title' => null, 'metaDescription' => null, 'canonical' => null, 'robots' => 'index, follow', 'ogType' => 'website', 'ogImage' => null, 'ogImageAlt' => null])
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,6 +8,27 @@
     <meta name="description" content="{{ $metaDescription ?: "Marshal Trading Corporation — scientific laboratory equipment and chemicals supplier in Lahore, Pakistan, serving institutional and trade customers for over 40 years." }}">
     <meta name="robots" content="{{ $robots }}">
     <link rel="canonical" href="{{ $canonical ?? url()->current() }}">
+    @php
+        $shareTitle = $title ?? config('app.brand');
+        $shareDescription = $metaDescription ?: 'Scientific laboratory equipment and chemicals supplier in Lahore, Pakistan, since 1986.';
+        $shareImage = $ogImage ?: asset('images/og-default.png');
+    @endphp
+    <meta property="og:site_name" content="{{ config('app.brand') }}">
+    <meta property="og:type" content="{{ $ogType }}">
+    <meta property="og:title" content="{{ $shareTitle }}">
+    <meta property="og:description" content="{{ $shareDescription }}">
+    <meta property="og:url" content="{{ $canonical ?? url()->current() }}">
+    <meta property="og:image" content="{{ $shareImage }}">
+    <meta property="og:image:alt" content="{{ $ogImageAlt ?: config('app.brand') }}">
+    @unless ($ogImage)
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+    @endunless
+    <meta property="og:locale" content="en_PK">
+    <meta name="twitter:card" content="{{ $ogImage ? 'summary' : 'summary_large_image' }}">
+    <meta name="twitter:title" content="{{ $shareTitle }}">
+    <meta name="twitter:description" content="{{ $shareDescription }}">
+    <meta name="twitter:image" content="{{ $shareImage }}">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
@@ -154,7 +175,11 @@
         <div class="border-t border-white/10">
             <div class="mx-auto max-w-7xl px-4 py-5 text-xs text-ink-500 flex flex-wrap items-center justify-between gap-2">
                 <p>&copy; {{ now()->year }} {{ config('app.brand') }}. All rights reserved.</p>
-                <p>Lahore, Pakistan &middot; est. 1986</p>
+                <nav aria-label="Policies" class="flex flex-wrap items-center gap-3">
+                    @foreach (\App\Support\PolicyPages::links() as $routeName => $label)
+                        <a href="{{ route($routeName) }}" class="hover:text-white">{{ $label }}</a>
+                    @endforeach
+                </nav>
             </div>
         </div>
     </footer>

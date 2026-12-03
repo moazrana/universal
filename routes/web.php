@@ -16,6 +16,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LlmsTxtController;
+use App\Http\Controllers\PolicyController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RobotsTxtController;
@@ -47,6 +48,10 @@ Route::get('/product/{product:slug}', [ProductController::class, 'show'])->name(
 Route::get('/product/{product:slug}/msds', [ProductController::class, 'msds'])->name('product.msds')->missing($redirectOrMissing);
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/faq', [FaqController::class, 'index'])->name('faq');
+Route::get('/privacy-policy', [PolicyController::class, 'privacy'])->name('policies.privacy');
+Route::get('/terms', [PolicyController::class, 'terms'])->name('policies.terms');
+Route::get('/returns-policy', [PolicyController::class, 'returns'])->name('policies.returns');
+Route::get('/delivery-policy', [PolicyController::class, 'delivery'])->name('policies.delivery');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,10')->name('contact.store');
 Route::get('/robots.txt', [RobotsTxtController::class, 'index'])->name('robots-txt');
 Route::get('/llms.txt', [LlmsTxtController::class, 'index'])->name('llms-txt');

@@ -11,8 +11,9 @@
 | of the page and the structured data: a missing field is better than a
 | made-up one (Google treats wrong NAP data as a negative local signal).
 |
-| Set the address, hours, coordinates and map link in the server's .env once
-| they're confirmed; they must match the Google Business Profile exactly.
+| Defaults below are the shop's confirmed details (Moaz, 2026-12-04; the
+| pin is the Google Maps place for Marshal Trading Corporation). BUSINESS_*
+| .env vars override them. Keep them identical to the Google Business Profile.
 |
 */
 
@@ -33,28 +34,28 @@ return [
     'founded' => '1986',
 
     'address' => [
-        'street' => env('BUSINESS_STREET'),
+        'street' => env('BUSINESS_STREET', '32 Abkari Road, New Anarkali'),
         'locality' => env('BUSINESS_CITY', 'Lahore'),
         'region' => env('BUSINESS_REGION', 'Punjab'),
-        'postal_code' => env('BUSINESS_POSTAL_CODE'),
+        'postal_code' => env('BUSINESS_POSTAL_CODE', '54000'),
         'country' => 'PK',
     ],
 
     // Exact shop coordinates (from the Google Maps pin). Left empty, no geo
     // block is emitted — a city-centre guess would point Maps at the wrong
     // place.
-    'latitude' => env('BUSINESS_LATITUDE'),
-    'longitude' => env('BUSINESS_LONGITUDE'),
+    'latitude' => env('BUSINESS_LATITUDE', '31.5733511'),
+    'longitude' => env('BUSINESS_LONGITUDE', '74.3114701'),
 
     // Google Maps link to the shop / Business Profile ("Share" → copy link).
-    'map_url' => env('BUSINESS_MAP_URL'),
+    'map_url' => env('BUSINESS_MAP_URL', 'https://maps.app.goo.gl/4hBw1SE4mWmBfEGT8'),
 
     // Opening hours, e.g. BUSINESS_DAYS="Monday,Tuesday,Wednesday,Thursday,Friday,Saturday"
     // BUSINESS_OPENS=09:30 BUSINESS_CLOSES=19:00. All three are needed.
     'hours' => [
-        'days' => array_values(array_filter(array_map('trim', explode(',', (string) env('BUSINESS_DAYS', ''))))),
-        'opens' => env('BUSINESS_OPENS'),
-        'closes' => env('BUSINESS_CLOSES'),
+        'days' => array_values(array_filter(array_map('trim', explode(',', (string) env('BUSINESS_DAYS', 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday'))))),
+        'opens' => env('BUSINESS_OPENS', '10:00'),
+        'closes' => env('BUSINESS_CLOSES', '18:00'),
     ],
 
     // Real, live profile URLs only (Google Business Profile, Facebook page,

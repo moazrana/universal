@@ -16,6 +16,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LlmsTxtController;
+use App\Http\Controllers\MetaCatalogFeedController;
 use App\Http\Controllers\PolicyController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -55,6 +56,7 @@ Route::get('/delivery-policy', [PolicyController::class, 'delivery'])->name('pol
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,10')->name('contact.store');
 Route::get('/robots.txt', [RobotsTxtController::class, 'index'])->name('robots-txt');
 Route::get('/llms.txt', [LlmsTxtController::class, 'index'])->name('llms-txt');
+Route::get('/feeds/meta-catalog.csv', [MetaCatalogFeedController::class, 'index'])->name('feeds.meta-catalog');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.index');
 Route::get('/sitemap-products.xml', [SitemapController::class, 'products'])->name('sitemap.products');

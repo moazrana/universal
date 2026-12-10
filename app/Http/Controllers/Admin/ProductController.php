@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ProductIndexRequest;
 use App\Http\Requests\Admin\StoreProductRequest;
 use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Catalog\AdminProductFilter;
 use App\Services\ProductVariationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
@@ -20,15 +22,20 @@ class ProductController extends Controller
         //
     }
 
-    public function index(): View
+    public function index(ProductIndexRequest $request, AdminProductFilter $filter): View
     {
         $this->authorize('viewAny', Product::class);
 
-        $products = Product::with(['category', 'brand'])
-            ->orderBy('name')
-            ->paginate(20);
+        $filters = $request->filters();
 
-        return view('admin.products.index', compact('products'));
+        return view('admin.products.index', [
+            'products' => $filter->query($filters)->paginate(20)->withQueryString(),
+            'filters' => $filters,
+            'categories' => Category::orderBy('name')->get(['id', 'name', 'parent_id']),
+            'brands' => Brand::orderBy('name')->get(['id', 'name']),
+            'stockStatuses' => ProductIndexRequest::STOCK_STATUSES,
+            'sorts' => ProductIndexRequest::SORTS,
+        ]);
     }
 
     public function create(): View

@@ -7,6 +7,78 @@
         </a>
     </div>
 
+    <form method="GET" action="{{ route('admin.products.index') }}" class="card p-4 flex flex-wrap items-end gap-3 mb-6">
+        <div>
+            <label class="field-label" for="q">Search</label>
+            <input type="text" name="q" id="q" value="{{ $filters['q'] ?? '' }}" placeholder="Name / SKU" class="field-input text-sm">
+        </div>
+        <div>
+            <label class="field-label" for="category">Category</label>
+            <select name="category" id="category" class="field-input text-sm">
+                <option value="">All</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}" @selected((string) ($filters['category'] ?? '') === (string) $category->id)>{{ $category->parent_id ? '— ' : '' }}{{ $category->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label class="field-label" for="brand">Brand</label>
+            <select name="brand" id="brand" class="field-input text-sm">
+                <option value="">All</option>
+                @foreach ($brands as $brand)
+                    <option value="{{ $brand->id }}" @selected((string) ($filters['brand'] ?? '') === (string) $brand->id)>{{ $brand->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label class="field-label" for="stock_status">Stock</label>
+            <select name="stock_status" id="stock_status" class="field-input text-sm">
+                <option value="">All</option>
+                @foreach ($stockStatuses as $status)
+                    <option value="{{ $status }}" @selected(($filters['stock_status'] ?? '') === $status)>{{ ucfirst(str_replace('_', ' ', $status)) }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label class="field-label" for="active">Status</label>
+            <select name="active" id="active" class="field-input text-sm">
+                <option value="">All</option>
+                <option value="1" @selected(($filters['active'] ?? '') === '1')>Active</option>
+                <option value="0" @selected(($filters['active'] ?? '') === '0')>Inactive</option>
+            </select>
+        </div>
+        <div>
+            <label class="field-label" for="images">Images</label>
+            <select name="images" id="images" class="field-input text-sm">
+                <option value="">All</option>
+                <option value="with" @selected(($filters['images'] ?? '') === 'with')>With images</option>
+                <option value="without" @selected(($filters['images'] ?? '') === 'without')>No images</option>
+            </select>
+        </div>
+        <div>
+            <label class="field-label" for="price_min">Price (PKR)</label>
+            <div class="flex items-center gap-1">
+                <input type="number" name="price_min" id="price_min" min="0" step="any" value="{{ $filters['price_min'] ?? '' }}" placeholder="Min" class="field-input text-sm w-24">
+                <span class="text-ink-400">–</span>
+                <input type="number" name="price_max" id="price_max" min="0" step="any" value="{{ $filters['price_max'] ?? '' }}" placeholder="Max" class="field-input text-sm w-24" aria-label="Maximum price">
+            </div>
+        </div>
+        <div>
+            <label class="field-label" for="sort">Sort</label>
+            <select name="sort" id="sort" class="field-input text-sm">
+                @foreach ($sorts as $value => $label)
+                    <option value="{{ $value }}" @selected(($filters['sort'] ?? 'name') === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+        <button type="submit" class="btn-primary btn-sm">Filter</button>
+        @if (collect($filters)->except('sort')->isNotEmpty())
+            <a href="{{ route('admin.products.index') }}" class="text-sm text-ink-500 hover:text-ink-700">Clear</a>
+        @endif
+    </form>
+
+    <p class="text-sm text-ink-500 mb-3">{{ number_format($products->total()) }} {{ str('product')->plural($products->total()) }}</p>
+
     <div class="table-wrap">
         <table class="w-full text-sm text-left">
             <thead>
@@ -59,6 +131,11 @@
                         </td>
                     </tr>
                 @endforeach
+                @if ($products->isEmpty())
+                    <tr>
+                        <td colspan="8" class="td-admin text-center text-ink-500">No products match these filters.</td>
+                    </tr>
+                @endif
             </tbody>
         </table>
     </div>

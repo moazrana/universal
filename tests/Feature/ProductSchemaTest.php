@@ -66,14 +66,27 @@ class ProductSchemaTest extends TestCase
 
     public function test_product_page_links_to_whatsapp_order_and_its_category(): void
     {
+        config(['business.whatsapp.number' => '923001234567', 'business.whatsapp.display' => '0300 1234567']);
         $category = Category::factory()->create(['name' => 'Glassware']);
         $product = Product::factory()->for($category)->create(['is_active' => true, 'name' => 'Beaker 250ml']);
 
         $response = $this->get(route('product.show', $product));
 
-        $response->assertSee('https://wa.me/923314815098?text=', false);
+        $response->assertSee('https://wa.me/923001234567?text=', false);
         $response->assertSee('Order or ask on WhatsApp');
         $response->assertSee('See all Glassware');
+    }
+
+    public function test_whatsapp_buttons_are_hidden_when_no_number_is_set(): void
+    {
+        config(['business.whatsapp.number' => '']);
+        $product = Product::factory()->create(['is_active' => true]);
+
+        $response = $this->get(route('product.show', $product));
+
+        $response->assertOk();
+        $response->assertDontSee('wa.me', false);
+        $response->assertDontSee('Order or ask on WhatsApp');
     }
 
     public function test_category_page_has_item_list_json_ld_and_footer_links_categories(): void

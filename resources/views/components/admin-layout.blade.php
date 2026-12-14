@@ -28,7 +28,7 @@
     <div class="min-h-screen flex" x-data="{ sidebarOpen: false }">
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'" class="fixed inset-y-0 left-0 z-30 w-60 bg-ink-950 text-ink-300 flex-shrink-0 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0">
             <div class="px-5 py-5 flex items-center gap-2.5 font-semibold border-b border-white/10 shrink-0">
-                <x-mtc-icon class="h-8 w-auto text-brand-400" />
+                <x-brand-icon class="h-8 w-auto text-brand-400" />
                 <span class="text-white leading-tight">{{ config('app.brand') }}<span class="block text-[11px] font-normal text-ink-400">Admin</span></span>
             </div>
             <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm" aria-label="Admin navigation">

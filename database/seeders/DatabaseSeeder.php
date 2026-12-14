@@ -16,8 +16,8 @@ class DatabaseSeeder extends Seeder
         $this->call(RoleSeeder::class);
 
         $admin = User::factory()->create([
-            'name' => 'MTC Admin',
-            'email' => 'admin@marshaltrading.test',
+            'name' => 'Universal Admin',
+            'email' => 'admin@universalscientific.test',
         ]);
         $admin->assignRole('admin');
 

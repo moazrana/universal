@@ -53,7 +53,7 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Generate every absolute URL from APP_URL's host, not the request's.
      *
-     * Without this, a visit to www.mtradeco.com builds www URLs, and cached
+     * Without this, a visit to www.<domain> builds www URLs, and cached
      * output (sitemaps, llms.txt) keeps whichever host the first visitor
      * used. Skipped when APP_URL still points at a local host, so a
      * misconfigured .env can't send every link to localhost.

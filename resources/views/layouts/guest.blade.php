@@ -18,7 +18,7 @@
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-ink-50">
             <div>
                 <a href="/" class="flex items-center gap-2.5">
-                    <x-mtc-icon class="h-10 w-auto text-brand-700" />
+                    <x-brand-icon class="h-10 w-auto text-brand-700" />
                     <span class="font-bold text-lg text-ink-900">{{ config('app.brand') }}</span>
                 </a>
             </div>

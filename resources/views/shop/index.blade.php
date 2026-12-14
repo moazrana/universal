@@ -5,8 +5,8 @@
     $pageDescription = $category
         ? ($category->meta_description
             ?: str($category->description ?? '')->squish()->limit(155)->value()
-            ?: 'Shop '.$category->name.' online in Pakistan from '.config('app.brand').', Lahore. Genuine lab supplies since 1986 with nationwide delivery.')
-        : "Browse Marshal Trading Corporation's full range of laboratory equipment and chemicals.";
+            ?: 'Shop '.$category->name.' online in Pakistan from '.config('app.brand').', Lahore. Genuine lab supplies with nationwide delivery.')
+        : "Browse ".config('app.brand')."'s full range of laboratory and clinical supplies, equipment and chemicals.";
 @endphp
 
 <x-storefront-layout :title="$pageTitle" :meta-description="$pageDescription" :canonical="$canonical">
@@ -155,9 +155,12 @@
                 <ul class="mt-3 space-y-2 text-sm text-ink-600 list-disc pl-5">
                     <li>Prices are in PKR, and Cash on Delivery is available on every order.</li>
                     <li>Orders are dispatched in 1&ndash;3 working days and delivered in 2&ndash;5 working days anywhere in Pakistan. Delivery is free on orders over PKR {{ number_format((float) config('shipping.free_shipping_threshold')) }} (<a href="{{ route('policies.delivery') }}" class="link-brand">delivery rates</a>).</li>
-                    <li>Buying for a school, university, hospital or company lab? Send your full item list on
-                        <a href="{{ \App\Support\StructuredData::whatsAppUrl('Assalam o Alaikum, I need a quotation for '.$category->name.': ') }}" target="_blank" rel="noopener" class="link-brand">WhatsApp</a>
-                        or to <a href="mailto:{{ config('business.email') }}" class="link-brand">{{ config('business.email') }}</a> for one quotation.</li>
+                    <li>Buying for a school, university, hospital or company lab? Send your full item list
+                        @if (\App\Support\StructuredData::hasWhatsApp())
+                        on <a href="{{ \App\Support\StructuredData::whatsAppUrl('Assalam o Alaikum, I need a quotation for '.$category->name.': ') }}" target="_blank" rel="noopener" class="link-brand">WhatsApp</a>
+                        or
+                        @endif
+                        to <a href="mailto:{{ config('business.email') }}" class="link-brand">{{ config('business.email') }}</a> for one quotation.</li>
                     <li>Can't find an item? We source most laboratory equipment, glassware and chemicals on request.</li>
                 </ul>
             </div>

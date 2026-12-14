@@ -15,20 +15,20 @@ export default {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
             colors: {
-                // Warm terracotta — primary brand accent. Replaces the generic
-                // gray-900/blue-600 the scaffold shipped with.
+                // Letterhead red — primary brand accent, matched to the
+                // Universal Scientific Supply Company logo (#D92B25 = 600).
                 brand: {
-                    50: '#FDF6EE',
-                    100: '#FBEAD8',
-                    200: '#F5D2AC',
-                    300: '#EDB379',
-                    400: '#E4914D',
-                    500: '#D8752E',
-                    600: '#BD5D20',
-                    700: '#98481B',
-                    800: '#7A3B1B',
-                    900: '#65321A',
-                    950: '#37190C',
+                    50: '#FEF3F2',
+                    100: '#FEE4E2',
+                    200: '#FECDCA',
+                    300: '#FCA5A0',
+                    400: '#F6706A',
+                    500: '#EC4239',
+                    600: '#D92B25',
+                    700: '#B6211C',
+                    800: '#961F1B',
+                    900: '#7C201D',
+                    950: '#440C0A',
                 },
                 // Sage green — secondary accent for stock/success/eco cues,
                 // kept apart from the amber restricted-item warning color.

@@ -32,7 +32,7 @@ class ContactFormTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('<title>Shop Lab Equipment Online in Pakistan | Marshal Trading Corporation</title>', false);
+        $response->assertSee('<title>Lab &amp; Clinical Supplies, Lahore | Universal Scientific Supply Company</title>', false);
         $response->assertSee('id="contact"', false);
         $response->assertSee(route('contact.store'), false);
         $response->assertDontSee('Bulk%20order%20quote', false);

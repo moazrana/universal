@@ -44,7 +44,7 @@ class PolicyPages
 
     private static function contactLine(): string
     {
-        return 'email sales@mtradeco.com, call +92 42 3743 4321, or WhatsApp 0331 4815098';
+        return StructuredData::contactSentence();
     }
 
     private static function privacy(): array
@@ -62,7 +62,7 @@ class PolicyPages
                     'bullets' => [
                         'Order details: your name, email address, phone number, delivery address, and the products you order.',
                         'Account details, if you create an account: your name, email address and a securely hashed password.',
-                        'Messages you send us through the contact form, email or WhatsApp.',
+                        'Messages you send us through the contact form, email, phone or WhatsApp.',
                         'Basic technical data needed to run the site, such as your IP address and browser type in our server logs.',
                     ],
                 ],

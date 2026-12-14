@@ -59,8 +59,8 @@ class StructuredData
             '@type' => 'Store',
             '@id' => self::businessId(),
             'name' => config('app.brand'),
-            'description' => 'Scientific laboratory equipment, glassware and chemicals supplier in Lahore, Pakistan, serving universities, hospitals, research institutes, schools and industrial QC labs since '.config('business.founded').'.',
-            'foundingDate' => config('business.founded'),
+            'description' => 'Laboratory and clinical supplies: scientific equipment, glassware and chemicals supplier in Lahore, Pakistan, serving universities, hospitals, clinical and research labs, schools and industrial QC labs'
+                .(config('business.founded') ? ' since '.config('business.founded') : '').'.',
             'url' => route('home'),
             'logo' => asset('images/logo-full.svg'),
             'image' => asset('images/og-default.png'),
@@ -80,16 +80,23 @@ class StructuredData
                     'areaServed' => 'PK',
                     'availableLanguage' => ['English', 'Urdu'],
                 ],
-                [
-                    '@type' => 'ContactPoint',
-                    'contactType' => 'customer support',
-                    'telephone' => '+'.config('business.whatsapp.number'),
-                    'url' => self::whatsAppUrl(),
-                    'areaServed' => 'PK',
-                    'availableLanguage' => ['English', 'Urdu'],
-                ],
             ],
         ];
+
+        if (config('business.founded')) {
+            $node['foundingDate'] = config('business.founded');
+        }
+
+        if (self::hasWhatsApp()) {
+            $node['contactPoint'][] = [
+                '@type' => 'ContactPoint',
+                'contactType' => 'customer support',
+                'telephone' => '+'.config('business.whatsapp.number'),
+                'url' => self::whatsAppUrl(),
+                'areaServed' => 'PK',
+                'availableLanguage' => ['English', 'Urdu'],
+            ];
+        }
 
         if (config('business.latitude') && config('business.longitude')) {
             $node['geo'] = [
@@ -225,6 +232,31 @@ class StructuredData
             config('business.address.postal_code'),
             'Pakistan',
         ])->filter()->implode(', ');
+    }
+
+    public static function hasWhatsApp(): bool
+    {
+        return (bool) config('business.whatsapp.number');
+    }
+
+    /**
+     * "email x, call y, or WhatsApp z" — only the channels that are set.
+     */
+    public static function contactSentence(): string
+    {
+        $parts = array_values(array_filter([
+            config('business.email') ? 'email '.config('business.email') : null,
+            config('business.phone.display') ? 'call '.config('business.phone.display') : null,
+            self::hasWhatsApp() ? 'WhatsApp '.config('business.whatsapp.display') : null,
+        ]));
+
+        if (count($parts) < 2) {
+            return implode('', $parts);
+        }
+
+        $last = array_pop($parts);
+
+        return implode(', ', $parts).(count($parts) > 1 ? ',' : '').' or '.$last;
     }
 
     public static function whatsAppUrl(?string $message = null): string

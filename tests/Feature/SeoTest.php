@@ -76,7 +76,7 @@ class SeoTest extends TestCase
         $response = $this->get('/shop');
 
         $response->assertOk();
-        $response->assertSee('| Marshal Trading Corporation</title>', false);
+        $response->assertSee('| Universal Scientific Supply Company</title>', false);
         $response->assertDontSee('MTCES');
     }
 
@@ -85,7 +85,7 @@ class SeoTest extends TestCase
         $response = $this->get('/llms.txt');
 
         $response->assertOk();
-        $response->assertSee('Marshal Trading Corporation');
+        $response->assertSee('Universal Scientific Supply Company');
     }
 
     public function test_llms_txt_counts_include_subcategory_products_and_list_subcategories(): void
@@ -120,7 +120,7 @@ class SeoTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('"@type":"Store"', false);
-        $response->assertSee('"telephone":"+924237434321"', false);
+        $response->assertSee('"telephone":"+924237360606"', false);
         $response->assertDontSee('GeoCoordinates', false);
         $response->assertDontSee('OpeningHoursSpecification', false);
     }

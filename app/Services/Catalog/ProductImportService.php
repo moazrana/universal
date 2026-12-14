@@ -190,7 +190,7 @@ class ProductImportService
             try {
                 $response = Http::timeout(20)
                     ->withoutRedirecting()
-                    ->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; MarshalTradingImporter/1.0)'])
+                    ->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; UniversalScientificImporter/1.0)'])
                     ->get($url);
             } catch (Throwable $e) {
                 return 'download failed.';

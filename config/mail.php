@@ -124,7 +124,7 @@ return [
     |
     */
 
-    'order_notification_address' => env('ORDER_NOTIFICATION_EMAIL', 'muaazmehmood@gmail.com'),
+    'order_notification_address' => env('ORDER_NOTIFICATION_EMAIL', 'universalhr2@gmail.com'),
 
     // Where homepage contact-form messages are emailed. Empty falls back to
     // order_notification_address (see ContactMessageService).

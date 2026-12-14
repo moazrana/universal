@@ -20,7 +20,7 @@ class AdminUserSeeder extends Seeder
         }
 
         $admin = User::updateOrCreate(
-            ['email' => 'admin@mtradeco.com'],
+            ['email' => env('ADMIN_SEED_EMAIL', 'universalhr2@gmail.com')],
             [
                 'name' => 'Admin',
                 'password' => Hash::make($password),

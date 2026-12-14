@@ -5,12 +5,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? config('app.brand') }}</title>
-    <meta name="description" content="{{ $metaDescription ?: "Marshal Trading Corporation — scientific laboratory equipment and chemicals supplier in Lahore, Pakistan, serving institutional and trade customers for over 40 years." }}">
+    <meta name="description" content="{{ $metaDescription ?: config('app.brand')." — laboratory and clinical supplies in Lahore, Pakistan: scientific equipment, glassware and chemicals for institutional and trade customers." }}">
     <meta name="robots" content="{{ $robots }}">
     <link rel="canonical" href="{{ $canonical ?? url()->current() }}">
     @php
         $shareTitle = $title ?? config('app.brand');
-        $shareDescription = $metaDescription ?: 'Scientific laboratory equipment and chemicals supplier in Lahore, Pakistan, since 1986.';
+        $shareDescription = $metaDescription ?: 'Laboratory and clinical supplies in Lahore, Pakistan: scientific equipment, glassware and chemicals.';
         $shareImage = $ogImage ?: asset('images/og-default.png');
     @endphp
     <meta property="og:site_name" content="{{ config('app.brand') }}">
@@ -43,14 +43,16 @@
         <div class="mx-auto max-w-7xl px-4 py-2 flex flex-wrap items-center justify-center sm:justify-between gap-1">
             <p class="flex items-center gap-1.5">
                 <svg class="h-3.5 w-3.5 text-brand-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 0 1 1 1v.09a7.5 7.5 0 0 1 6.91 6.91H17a1 1 0 1 1 0 2h-.09A7.5 7.5 0 0 1 10 17.91V18a1 1 0 1 1-2 0v-.09A7.5 7.5 0 0 1 1.09 11H1a1 1 0 1 1 0-2h.09A7.5 7.5 0 0 1 8 2.09V2a1 1 0 0 1 1-1Z"/></svg>
-                <span>Serving Pakistan's laboratories since 1986 &mdash; genuine products, nationwide delivery.</span>
+                <span>Laboratory &amp; clinical supplies &mdash; genuine products, nationwide delivery.</span>
             </p>
             <div class="hidden sm:flex items-center gap-4">
-                <a href="tel:+924237434321" class="hover:text-white">+92 42 3743 4321</a>
-                <a href="https://wa.me/923314815098" target="_blank" rel="noopener" class="flex items-center gap-1 hover:text-white">
+                <a href="tel:{{ config('business.phone.e164') }}" class="hover:text-white">{{ config('business.phone.display') }}</a>
+                @if (\App\Support\StructuredData::hasWhatsApp())
+                <a href="{{ \App\Support\StructuredData::whatsAppUrl() }}" target="_blank" rel="noopener" class="flex items-center gap-1 hover:text-white">
                     <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.9-4.44 9.9-9.9S17.5 2 12.04 2Zm5.8 14.16c-.24.68-1.4 1.3-1.93 1.36-.5.06-1.13.08-1.83-.12-.42-.12-.96-.31-1.65-.6-2.9-1.25-4.79-4.17-4.94-4.36-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.6.83 2.06.9 2.21.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.18-.31.4-.44.53-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.02 1.12.99 2.06 1.3 2.36 1.45.3.15.47.12.65-.08.18-.2.76-.88.96-1.19.2-.3.4-.25.68-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.13.07.75-.17 1.43Z"/></svg>
-                    WhatsApp: 0331 4815098
+                    WhatsApp: {{ config('business.whatsapp.display') }}
                 </a>
+                @endif
             </div>
         </div>
     </div>
@@ -62,10 +64,10 @@
         <nav class="mx-auto max-w-7xl px-4" aria-label="Main navigation">
             <div class="flex items-center justify-between gap-4 py-3">
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0">
-                    <x-mtc-icon class="h-9 w-auto text-brand-700" />
+                    <x-brand-icon class="h-9 w-auto text-brand-700" />
                     <span class="leading-tight">
                         <span class="block font-bold text-ink-900 tracking-tight">{{ config('app.brand') }}</span>
-                        <span class="hidden sm:block text-[11px] font-medium text-ink-500">Lab equipment &amp; chemicals &middot; est. 1986</span>
+                        <span class="hidden sm:block text-[11px] font-medium text-ink-500">{{ config('business.tagline') }}</span>
                     </span>
                 </a>
 
@@ -135,11 +137,11 @@
         <div class="mx-auto max-w-7xl px-4 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
             <div>
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                    <x-mtc-icon class="h-8 w-auto text-brand-400" />
+                    <x-brand-icon class="h-8 w-auto text-brand-400" />
                     <span class="font-bold text-white">{{ config('app.brand') }}</span>
                 </a>
                 <p class="mt-4 text-sm leading-relaxed text-ink-400">
-                    Serving Pakistan's laboratories since 1986 &mdash; genuine products, nationwide delivery.
+                    {{ config('business.tagline') }} &mdash; genuine products, nationwide delivery from Lahore.
                 </p>
             </div>
 
@@ -156,11 +158,11 @@
             </div>
 
             <div>
-                <h2 class="text-sm font-semibold text-white mb-4">Why MTC</h2>
+                <h2 class="text-sm font-semibold text-white mb-4">Why Universal</h2>
                 <ul class="space-y-2.5 text-sm">
                     <li class="flex items-center gap-2"><svg class="h-4 w-4 text-sage-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg> Genuine, sourced directly</li>
                     <li class="flex items-center gap-2"><svg class="h-4 w-4 text-sage-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg> Nationwide delivery</li>
-                    <li class="flex items-center gap-2"><svg class="h-4 w-4 text-sage-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg> 40 years trusted by labs</li>
+                    <li class="flex items-center gap-2"><svg class="h-4 w-4 text-sage-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg> Trusted by labs and clinics</li>
                 </ul>
             </div>
 
@@ -177,9 +179,11 @@
                     @if ($footerHours = \App\Support\StructuredData::openingHoursLine())
                         <p class="flex items-center gap-2"><svg class="h-4 w-4 text-ink-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg> {{ $footerHours }}</p>
                     @endif
-                    <p class="flex items-center gap-2"><svg class="h-4 w-4 text-ink-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h1.5a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106a2.25 2.25 0 0 0-2.288.58l-.723.723a11.25 11.25 0 0 1-5.694-5.694l.723-.723a2.25 2.25 0 0 0 .58-2.288L6.963 3.852a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 5.25v1.5Z"/></svg> <a href="tel:+924237434321" class="hover:text-white">+92 42 3743 4321</a></p>
-                    <p class="flex items-center gap-2"><svg class="h-4 w-4 text-ink-500 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.9-4.44 9.9-9.9S17.5 2 12.04 2Zm5.8 14.16c-.24.68-1.4 1.3-1.93 1.36-.5.06-1.13.08-1.83-.12-.42-.12-.96-.31-1.65-.6-2.9-1.25-4.79-4.17-4.94-4.36-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.6.83 2.06.9 2.21.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.18-.31.4-.44.53-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.02 1.12.99 2.06 1.3 2.36 1.45.3.15.47.12.65-.08.18-.2.76-.88.96-1.19.2-.3.4-.25.68-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.13.07.75-.17 1.43Z"/></svg> <a href="https://wa.me/923314815098" target="_blank" rel="noopener" class="hover:text-white">WhatsApp: 0331 4815098</a></p>
-                    <p class="flex items-center gap-2"><svg class="h-4 w-4 text-ink-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/></svg> <a href="mailto:sales@mtradeco.com" class="hover:text-white">sales@mtradeco.com</a></p>
+                    <p class="flex items-center gap-2"><svg class="h-4 w-4 text-ink-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h1.5a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106a2.25 2.25 0 0 0-2.288.58l-.723.723a11.25 11.25 0 0 1-5.694-5.694l.723-.723a2.25 2.25 0 0 0 .58-2.288L6.963 3.852a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 5.25v1.5Z"/></svg> <a href="tel:{{ config('business.phone.e164') }}" class="hover:text-white">{{ config('business.phone.display') }}</a></p>
+                    @if (\App\Support\StructuredData::hasWhatsApp())
+                    <p class="flex items-center gap-2"><svg class="h-4 w-4 text-ink-500 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.9-4.44 9.9-9.9S17.5 2 12.04 2Zm5.8 14.16c-.24.68-1.4 1.3-1.93 1.36-.5.06-1.13.08-1.83-.12-.42-.12-.96-.31-1.65-.6-2.9-1.25-4.79-4.17-4.94-4.36-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.6.83 2.06.9 2.21.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.18-.31.4-.44.53-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.02 1.12.99 2.06 1.3 2.36 1.45.3.15.47.12.65-.08.18-.2.76-.88.96-1.19.2-.3.4-.25.68-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.13.07.75-.17 1.43Z"/></svg> <a href="{{ \App\Support\StructuredData::whatsAppUrl() }}" target="_blank" rel="noopener" class="hover:text-white">WhatsApp: {{ config('business.whatsapp.display') }}</a></p>
+                    @endif
+                    <p class="flex items-center gap-2"><svg class="h-4 w-4 text-ink-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/></svg> <a href="mailto:{{ config('business.email') }}" class="hover:text-white">{{ config('business.email') }}</a></p>
                 </address>
             </div>
         </div>
@@ -211,13 +215,15 @@
             ],
         ];
     @endphp
-    <a href="{{ \App\Support\StructuredData::whatsAppUrl('Assalam o Alaikum, I found you on mtradeco.com and want to ask about: ') }}"
+    @if (\App\Support\StructuredData::hasWhatsApp())
+    <a href="{{ \App\Support\StructuredData::whatsAppUrl('Assalam o Alaikum, I found you on your website and want to ask about: ') }}"
         target="_blank" rel="noopener"
         class="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-[#1ebe5b] transition-colors"
         aria-label="Chat with us on WhatsApp">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.9-4.44 9.9-9.9S17.5 2 12.04 2Zm5.8 14.16c-.24.68-1.4 1.3-1.93 1.36-.5.06-1.13.08-1.83-.12-.42-.12-.96-.31-1.65-.6-2.9-1.25-4.79-4.17-4.94-4.36-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.6.83 2.06.9 2.21.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.18-.31.4-.44.53-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.02 1.12.99 2.06 1.3 2.36 1.45.3.15.47.12.65-.08.18-.2.76-.88.96-1.19.2-.3.4-.25.68-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.13.07.75-.17 1.43Z"/></svg>
         <span class="hidden sm:inline">Order on WhatsApp</span>
     </a>
+    @endif
 
     <script type="application/ld+json">{!! json_encode($orgJsonLd, JSON_UNESCAPED_SLASHES) !!}</script>
     <script type="application/ld+json">{!! json_encode($websiteJsonLd, JSON_UNESCAPED_SLASHES) !!}</script>

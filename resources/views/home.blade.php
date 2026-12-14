@@ -1,6 +1,6 @@
 <x-storefront-layout
-    title="Shop Lab Equipment Online in Pakistan | Marshal Trading Corporation"
-    meta-description="Shop lab equipment, glassware and laboratory chemicals online from Marshal Trading Corporation, Lahore. Supplying Pakistan's labs since 1986 with genuine products and nationwide delivery.">
+    title="Lab & Clinical Supplies, Lahore | Universal Scientific Supply Company"
+    meta-description="Shop laboratory and clinical supplies, glassware and lab chemicals online from Universal Scientific Supply Company, Abkari Road, Lahore. Genuine products with nationwide delivery.">
     {{-- Hero --}}
     <div class="relative overflow-hidden bg-ink-950">
         <div class="absolute inset-0">
@@ -10,13 +10,13 @@
 
         <div class="relative mx-auto max-w-7xl px-4 py-20 sm:py-28 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-                <span class="section-eyebrow text-brand-300">Trusted since 1986</span>
+                <span class="section-eyebrow text-brand-300">Laboratory &amp; Clinical Supplies</span>
                 <h1 class="mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white max-w-xl">
-                    Genuine laboratory equipment &amp; chemicals, trusted by Pakistan's institutions
+                    Genuine laboratory &amp; clinical supplies for Pakistan's labs and hospitals
                 </h1>
                 <p class="mt-5 text-ink-300 max-w-lg leading-relaxed">
-                    Marshal Trading Corporation has served universities, hospitals, research labs, and QC labs across
-                    Pakistan for over 40 years &mdash; genuine products and nationwide delivery.
+                    Universal Scientific Supply Company supplies universities, hospitals, clinical and diagnostic labs,
+                    research labs and QC labs across Pakistan from Lahore &mdash; genuine products and nationwide delivery.
                 </p>
                 <div class="mt-8 flex flex-wrap items-center gap-3">
                     <a href="{{ route('shop') }}" class="btn-primary">
@@ -28,10 +28,8 @@
             </div>
 
             <div class="hidden lg:flex justify-center">
-                <div class="relative flex h-72 w-72 items-center justify-center rounded-full bg-white/5 ring-1 ring-white/10">
-                    <div class="flex h-52 w-52 items-center justify-center rounded-full bg-white/5 ring-1 ring-white/10">
-                        <x-mtc-icon class="h-28 w-auto text-brand-300" />
-                    </div>
+                <div class="rounded-3xl bg-white px-12 py-10 shadow-warm-lg ring-1 ring-white/10">
+                    <x-brand-mark class="h-44 w-auto text-brand-600" />
                 </div>
             </div>
         </div>
@@ -41,7 +39,7 @@
     <div class="mx-auto max-w-7xl px-4 -mt-8 sm:-mt-10 relative z-10">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
             @foreach ([
-                ['icon' => 'M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z', 'value' => '40+', 'label' => 'Years serving Pakistan\'s labs'],
+                ['icon' => 'M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z', 'value' => 'Lab & Clinical', 'label' => 'Equipment, glassware & reagents'],
                 ['icon' => 'M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z', 'value' => 'Genuine', 'label' => 'Products, sourced directly'],
                 ['icon' => 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.286Z', 'value' => 'Trusted', 'label' => 'By universities & labs'],
                 ['icon' => 'm8.25 18.75 7.5-7.5 7.5 7.5m-15-6 7.5-7.5 7.5 7.5', 'value' => 'Nationwide', 'label' => 'Delivery across Pakistan'],
@@ -101,12 +99,12 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
             <div class="lg:col-span-2">
                 <span class="section-eyebrow">Our story</span>
-                <h2 class="text-2xl font-bold text-ink-900 mt-1 mb-4">Why Marshal Trading Corporation</h2>
+                <h2 class="text-2xl font-bold text-ink-900 mt-1 mb-4">Why Universal Scientific Supply Company</h2>
                 <p class="text-ink-600 leading-relaxed">
-                    For over 40 years, Marshal Trading Corporation has supplied laboratory equipment and chemicals to
-                    universities, hospitals, research institutions, and QC labs across Pakistan. That longevity means
-                    genuine, correctly stored, correctly documented products, with nationwide delivery backed by a company institutions have trusted for
-                    decades.
+                    From our shop at Heera Centre, Abkari Road in Lahore's Anarkali scientific market, Universal Scientific
+                    Supply Company supplies laboratory equipment, glassware, chemicals and clinical consumables to
+                    universities, hospitals, diagnostic and research labs, and QC labs across Pakistan. You get genuine,
+                    correctly stored, correctly documented products, with nationwide delivery.
                 </p>
             </div>
             <div class="rounded-2xl bg-brand-50 ring-1 ring-brand-100 p-6">

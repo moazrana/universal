@@ -11,30 +11,40 @@
 | of the page and the structured data: a missing field is better than a
 | made-up one (Google treats wrong NAP data as a negative local signal).
 |
-| Defaults below are the shop's confirmed details (Moaz, 2026-12-04; the
-| pin is the Google Maps place for Marshal Trading Corporation). BUSINESS_*
-| .env vars override them. Keep them identical to the Google Business Profile.
+| Defaults below are Universal Scientific Supply Company's details from its
+| letterhead (2026-12-14). Founding year, opening hours, map pin, coordinates
+| and WhatsApp number are not known yet, so they default to empty and are
+| left off the site until set. BUSINESS_* .env vars override everything.
+| Keep them identical to the Google Business Profile once one exists.
 |
 */
 
 return [
+    // Short descriptor shown under the name in the header and on the logo.
+    'tagline' => env('BUSINESS_TAGLINE', 'Laboratory & Clinical Supplies'),
+
+    // Prefix for generated order numbers, e.g. USS-2026-00001.
+    'order_prefix' => env('BUSINESS_ORDER_PREFIX', 'USS'),
+
     'phone' => [
-        'display' => '+92 42 3743 4321',
-        'e164' => '+924237434321',
+        'display' => env('BUSINESS_PHONE_DISPLAY', '042-37360606'),
+        'e164' => env('BUSINESS_PHONE_E164', '+924237360606'),
     ],
 
+    // Left empty, every WhatsApp button/link is hidden.
     'whatsapp' => [
-        'display' => '0331 4815098',
+        'display' => env('BUSINESS_WHATSAPP_DISPLAY', ''),
         // International format without "+" — what wa.me links expect.
-        'number' => '923314815098',
+        'number' => env('BUSINESS_WHATSAPP_NUMBER', ''),
     ],
 
-    'email' => 'sales@mtradeco.com',
+    'email' => env('BUSINESS_EMAIL', 'universalhr2@gmail.com'),
 
-    'founded' => '1986',
+    // Year founded, e.g. 1995. Left empty, no "since …" claims are shown.
+    'founded' => env('BUSINESS_FOUNDED', ''),
 
     'address' => [
-        'street' => env('BUSINESS_STREET', '32 Abkari Road, New Anarkali'),
+        'street' => env('BUSINESS_STREET', 'First Floor, Heera Centre, Abkari Road, Anarkali'),
         'locality' => env('BUSINESS_CITY', 'Lahore'),
         'region' => env('BUSINESS_REGION', 'Punjab'),
         'postal_code' => env('BUSINESS_POSTAL_CODE', '54000'),
@@ -44,18 +54,18 @@ return [
     // Exact shop coordinates (from the Google Maps pin). Left empty, no geo
     // block is emitted — a city-centre guess would point Maps at the wrong
     // place.
-    'latitude' => env('BUSINESS_LATITUDE', '31.5733511'),
-    'longitude' => env('BUSINESS_LONGITUDE', '74.3114701'),
+    'latitude' => env('BUSINESS_LATITUDE', ''),
+    'longitude' => env('BUSINESS_LONGITUDE', ''),
 
     // Google Maps link to the shop / Business Profile ("Share" → copy link).
-    'map_url' => env('BUSINESS_MAP_URL', 'https://maps.app.goo.gl/4hBw1SE4mWmBfEGT8'),
+    'map_url' => env('BUSINESS_MAP_URL', ''),
 
     // Opening hours, e.g. BUSINESS_DAYS="Monday,Tuesday,Wednesday,Thursday,Friday,Saturday"
     // BUSINESS_OPENS=09:30 BUSINESS_CLOSES=19:00. All three are needed.
     'hours' => [
-        'days' => array_values(array_filter(array_map('trim', explode(',', (string) env('BUSINESS_DAYS', 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday'))))),
-        'opens' => env('BUSINESS_OPENS', '10:00'),
-        'closes' => env('BUSINESS_CLOSES', '18:00'),
+        'days' => array_values(array_filter(array_map('trim', explode(',', (string) env('BUSINESS_DAYS', ''))))),
+        'opens' => env('BUSINESS_OPENS', ''),
+        'closes' => env('BUSINESS_CLOSES', ''),
     ],
 
     // Real, live profile URLs only (Google Business Profile, Facebook page,
@@ -68,6 +78,7 @@ return [
     'knows_about' => [
         'Laboratory glassware',
         'Laboratory equipment',
+        'Clinical and diagnostic laboratory supplies',
         'Laboratory chemicals and reagents',
         'Analytical and research grade chemicals',
         'Scientific instruments for school, college and university labs',

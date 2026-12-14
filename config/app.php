@@ -20,7 +20,7 @@ return [
     | llms.txt. Kept separate from APP_NAME so a short internal APP_NAME (e.g.
     | "MTCES") never leaks into Google search results.
     */
-    'brand' => env('APP_BRAND', 'Marshal Trading Corporation'),
+    'brand' => env('APP_BRAND', 'Universal Scientific Supply Company'),
 
     /*
     |--------------------------------------------------------------------------

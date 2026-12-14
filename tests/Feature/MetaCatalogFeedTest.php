@@ -51,7 +51,7 @@ class MetaCatalogFeedTest extends TestCase
         $this->assertStringEndsWith('storage/products/beaker.jpg', $row['image_link']);
         $this->assertStringEndsWith('storage/products/beaker-2.jpg', $row['additional_image_link']);
         $this->assertSame('Glassware', $row['product_type']);
-        $this->assertSame('Marshal Trading Corporation', $row['brand']);
+        $this->assertSame('Universal Scientific Supply Company', $row['brand']);
     }
 
     public function test_variable_products_get_one_row_per_variation(): void

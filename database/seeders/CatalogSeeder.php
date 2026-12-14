@@ -246,7 +246,7 @@ class CatalogSeeder extends Seeder
                 'stock_status' => 'in_stock',
                 'manage_stock' => true,
                 'is_active' => true,
-                'meta_title' => Str::limit($data['name'].' | Marshal Trading Corporation', 60, ''),
+                'meta_title' => Str::limit($data['name'].' | '.config('app.brand'), 60, ''),
                 'meta_description' => Str::limit($data['short_description'], 155, ''),
             ]);
 

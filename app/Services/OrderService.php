@@ -209,7 +209,7 @@ class OrderService
                 ->lockForUpdate()
                 ->count();
 
-            return sprintf('MTC-%d-%05d', $year, $count + 1);
+            return sprintf('%s-%d-%05d', config('business.order_prefix', 'USS'), $year, $count + 1);
         });
     }
 }

@@ -9,10 +9,11 @@
 <body class="bg-white text-gray-900 p-10 max-w-2xl mx-auto text-sm">
     <div class="flex justify-between items-start mb-8 pb-6 border-b-2 border-gray-900">
         <div class="flex items-center gap-2">
-            <x-mtc-icon class="h-10 w-auto text-brand-700" />
+            <x-brand-icon class="h-10 w-auto text-brand-700" />
             <div>
                 <p class="font-semibold">{{ config('app.brand') }}</p>
-                <p class="text-gray-500">Lahore, Pakistan</p>
+                <p class="text-gray-500">{{ \App\Support\StructuredData::addressLine() }}</p>
+                <p class="text-gray-500">{{ config('business.phone.display') }} &middot; {{ config('business.email') }}</p>
             </div>
         </div>
         <div class="text-right">

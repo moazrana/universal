@@ -100,6 +100,27 @@ class OrderManagementTest extends TestCase
         $response->assertDontSee('MTC-2026-00001');
     }
 
+    public function test_order_urls_use_a_random_public_id_not_the_numeric_id(): void
+    {
+        $order = $this->makeOrder();
+
+        $this->assertMatchesRegularExpression('/^[0-9A-HJKMNP-TV-Z]{26}$/', $order->public_id);
+        $this->assertStringEndsWith('/admin/orders/'.$order->public_id, route('admin.orders.show', $order));
+        $this->assertStringEndsWith('/checkout/confirmation/'.$order->public_id, route('checkout.confirmation', $order));
+
+        $admin = $this->admin();
+        $this->actingAs($admin)->get(route('admin.orders.show', $order))->assertOk()->assertSee($order->order_number);
+        // Links already sent out with the old numeric id keep working.
+        $this->actingAs($admin)->get('/admin/orders/'.$order->id)->assertOk()->assertSee($order->order_number);
+    }
+
+    public function test_confirmation_page_still_needs_the_buyer_session_with_the_public_id(): void
+    {
+        $order = $this->makeOrder();
+
+        $this->get(route('checkout.confirmation', $order))->assertForbidden();
+    }
+
     public function test_admin_can_view_order_detail(): void
     {
         $admin = $this->admin();

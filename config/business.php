@@ -12,8 +12,9 @@
 | made-up one (Google treats wrong NAP data as a negative local signal).
 |
 | Defaults below are Universal Scientific Supply Company's details from its
-| letterhead (2026-12-14). Founding year, opening hours, map pin, coordinates
-| and WhatsApp number are not known yet, so they default to empty and are
+| letterhead (2026-12-14), plus WhatsApp 0331 4815098 and public email
+| sales@universalscienceco.com (Moaz, 2026-12-24). Founding year, opening
+| hours, map pin and coordinates are not known yet, so they default to empty and are
 | left off the site until set. BUSINESS_* .env vars override everything.
 | Keep them identical to the Google Business Profile once one exists.
 |
@@ -33,12 +34,12 @@ return [
 
     // Left empty, every WhatsApp button/link is hidden.
     'whatsapp' => [
-        'display' => env('BUSINESS_WHATSAPP_DISPLAY', ''),
+        'display' => env('BUSINESS_WHATSAPP_DISPLAY', '0331 4815098'),
         // International format without "+" — what wa.me links expect.
-        'number' => env('BUSINESS_WHATSAPP_NUMBER', ''),
+        'number' => env('BUSINESS_WHATSAPP_NUMBER', '923314815098'),
     ],
 
-    'email' => env('BUSINESS_EMAIL', 'universalhr2@gmail.com'),
+    'email' => env('BUSINESS_EMAIL', 'sales@universalscienceco.com'),
 
     // Year founded, e.g. 1995. Left empty, no "since …" claims are shown.
     'founded' => env('BUSINESS_FOUNDED', ''),
